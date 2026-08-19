@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChartHop · The Board Question Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ch:#6E2BF2;
+  --ch-deep:#4A11C4;
+  --ch-soft:#EFE9FF;
+  --ch-softer:#F7F4FF;
+  --ink:#0D0D14;
+  --ink-2:#1B1A26;
+  --paper:#F5F4F9;
+  --white:#fff;
+  --line:#E2DFEC;
+  --line-2:#CFC9E2;
+  --muted:#5B5670;
+  --muted-2:#8B86A0;
+  --good:#12915F;
+  --good-bg:#E4F6EE;
+  --warn:#B5750A;
+  --warn-bg:#FDF2DC;
+  --bad:#C42B3A;
+  --bad-bg:#FCE8EA;
+  --disp:'Poppins', ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --body:'Inter', ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r:16px;
+  --shadow:0 1px 2px rgba(13,13,20,.04), 0 8px 28px rgba(13,13,20,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--body);font-size:16px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4,.disp{font-family:var(--disp);letter-spacing:-.02em;line-height:1.12;margin:0}
+p{margin:0 0 .8em}
+button{font-family:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+.narrow{max-width:900px;margin:0 auto;padding:0 22px}
+.hide{display:none !important}
+:focus-visible{outline:3px solid var(--ch);outline-offset:3px;border-radius:6px}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+
+/* ---------- brand bar ---------- */
+.topbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1180px;margin:0 auto;padding:12px 22px;display:flex;align-items:center;gap:14px}
+.logo{display:flex;align-items:center;gap:9px;font-family:var(--disp);font-weight:700;font-size:20px;letter-spacing:-.03em;color:var(--ink)}
+.logo svg{display:block}
+.topbar-tag{font-size:12.5px;color:var(--muted);border-left:1px solid var(--line-2);padding-left:14px;letter-spacing:.01em}
+.topbar-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.pillbtn{border:1px solid var(--line-2);background:var(--white);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer}
+.pillbtn:hover{border-color:var(--ch);color:var(--ch)}
+@media(max-width:760px){.topbar-tag{display:none}}
+
+/* ---------- HOME ---------- */
+.hero{position:relative;overflow:hidden;background:
+   radial-gradient(900px 520px at 78% 12%, #7B3DF7 0%, #5A17DC 45%, #3B0BA0 100%),
+   var(--ink);color:#fff}
+.hero:after{content:"";position:absolute;inset:0;background:
+  repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, transparent 1px 92px);
+  opacity:.5;pointer-events:none}
+.hero-in{max-width:1180px;margin:0 auto;padding:64px 22px 54px;display:grid;grid-template-columns:1.02fr 1fr;gap:44px;align-items:center;position:relative;z-index:2}
+@media(max-width:920px){.hero-in{grid-template-columns:1fr;padding:44px 22px 38px;gap:30px}}
+.eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:#D6C7FF;margin-bottom:16px}
+.hero h1{font-size:clamp(38px,5.6vw,62px);font-weight:700;letter-spacing:-.035em}
+.hero h1 em{font-style:normal;display:block;color:#C8B2FF}
+.hero-sub{margin-top:18px;font-size:17.5px;line-height:1.55;color:#E6DEFF;max-width:29em}
+.hero-actions{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{border:0;border-radius:999px;padding:15px 26px;font-weight:600;font-size:15.5px;cursor:pointer;display:inline-flex;align-items:center;gap:9px;transition:transform .15s ease, box-shadow .15s ease}
+.btn-primary{background:#fff;color:#3B0BA0;box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.btn-primary:hover{transform:translateY(-2px)}
+.btn-ghost{background:rgba(255,255,255,.09);color:#fff;border:1px solid rgba(255,255,255,.32)}
+.btn-ghost:hover{background:rgba(255,255,255,.18)}
+.hero-meta{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:12.5px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#EFE9FF}
+
+/* signature stage */
+.stage{position:relative;border-radius:22px;background:rgba(9,4,28,.42);border:1px solid rgba(255,255,255,.18);padding:16px 16px 12px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.stage-head{display:flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:#C6B4FF;margin-bottom:8px}
+.dotlive{width:7px;height:7px;border-radius:50%;background:#8CF3C4;box-shadow:0 0 0 0 rgba(140,243,196,.7);animation:pulse 2.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(140,243,196,.6)}70%{box-shadow:0 0 0 9px rgba(140,243,196,0)}100%{box-shadow:0 0 0 0 rgba(140,243,196,0)}}
+.stage-svg{width:100%;height:auto;display:block}
+#gHR,#gFIN{transition:transform 1.5s cubic-bezier(.5,0,.2,1), opacity .9s ease}
+.split #gHR{transform:translate(-16px,-9px)}
+.split #gFIN{transform:translate(16px,9px)}
+.merged #gFIN{opacity:.0}
+.merged #gHR{transform:translate(0,0)}
+.numchip{position:absolute;font-family:var(--disp);font-weight:600;font-size:12.5px;padding:5px 11px;border-radius:999px;transition:all 1.2s cubic-bezier(.5,0,.2,1);white-space:nowrap}
+.numchip.hr{background:#C8B2FF;color:#2A0A72;left:6%;top:12%}
+.numchip.fin{background:#0D0D14;color:#fff;border:1px solid rgba(255,255,255,.35);right:6%;bottom:22%}
+.merged .numchip.hr{left:50%;top:46%;transform:translate(-50%,-50%) scale(1.12);background:#8CF3C4;color:#04351F}
+.merged .numchip.fin{opacity:0;right:44%;bottom:44%}
+.stage-status{margin-top:10px;font-size:13px;color:#D9CDFF;min-height:20px;display:flex;align-items:center;gap:8px}
+.stage-legend{display:flex;gap:14px;font-size:11.5px;color:#B9A6EE;margin-top:6px;flex-wrap:wrap}
+.lgd{display:flex;align-items:center;gap:6px}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+/* home body */
+.homebody{padding:56px 0 70px}
+.kicker{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--ch);margin-bottom:10px}
+.h2{font-size:clamp(26px,3.4vw,36px);font-weight:700}
+.lead{font-size:17px;color:var(--muted);max-width:62ch}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}
+@media(max-width:860px){.grid3{grid-template-columns:1fr}}
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
+.card h4{font-size:17px;margin-bottom:6px}
+.card p{font-size:14.5px;color:var(--muted);margin:0}
+.qpeek{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:22px;margin-top:26px;box-shadow:var(--shadow)}
+.qpeek ul{margin:12px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:760px){.qpeek ul{grid-template-columns:1fr}}
+.qpeek li{font-size:14.5px;padding:11px 14px;background:var(--ch-softer);border:1px solid var(--ch-soft);border-radius:12px;color:var(--ink-2)}
+.qpeek li b{font-family:var(--disp);color:var(--ch);margin-right:8px}
+.whatbox{margin-top:26px;background:var(--ink);color:#EFE9FF;border-radius:var(--r);padding:24px}
+.whatbox h4{color:#fff;font-size:18px;margin-bottom:8px}
+.whatbox p{font-size:14.5px;color:#C9C2E0;margin:0 0 .6em}
+.whatbox p:last-child{margin:0}
+.startrow{margin-top:30px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn-brand{background:var(--ch);color:#fff}
+.btn-brand:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(110,43,242,.32)}
+.btn-line{background:#fff;color:var(--ink);border:1px solid var(--line-2)}
+.smallnote{font-size:13px;color:var(--muted-2)}
+
+/* ---------- QUESTION FLOW ---------- */
+.qwrap{max-width:760px;margin:0 auto;padding:34px 22px 80px}
+.progressbar{height:6px;background:var(--line);border-radius:999px;overflow:hidden;margin-bottom:8px}
+.progressbar i{display:block;height:100%;background:linear-gradient(90deg,var(--ch),#9C6BFF);width:0;transition:width .35s ease}
+.qmeta{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:24px}
+.qcard{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:var(--shadow)}
+.qarea{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--ch);margin-bottom:10px}
+.qtitle{font-size:clamp(21px,3vw,27px);font-weight:600;margin-bottom:8px}
+.qhelp{font-size:14.5px;color:var(--muted);margin-bottom:18px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;width:100%;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:15px 17px;font-size:15.5px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:.14s}
+.opt:hover{border-color:var(--ch);background:var(--ch-softer)}
+.opt.sel{border-color:var(--ch);background:var(--ch-soft);box-shadow:inset 0 0 0 1px var(--ch)}
+.opt .tick{width:20px;height:20px;border-radius:50%;border:2px solid var(--line-2);flex:0 0 20px}
+.opt.sel .tick{border-color:var(--ch);background:var(--ch);box-shadow:inset 0 0 0 3px #fff}
+.ownwords{margin-top:16px;border-top:1px dashed var(--line-2);padding-top:14px}
+.ownwords label{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+.ownwords textarea{width:100%;min-height:64px;border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-family:inherit;font-size:14.5px;resize:vertical;background:var(--paper)}
+.ownwords .rule{font-size:12.5px;color:var(--muted-2);margin-top:6px}
+.micbtn{margin-top:8px;border:1px solid var(--line-2);background:#fff;border-radius:999px;padding:6px 13px;font-size:12.5px;cursor:pointer;color:var(--ink-2)}
+.micbtn.on{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.qnav{display:flex;justify-content:space-between;margin-top:18px;gap:10px}
+.linkbtn{background:none;border:0;color:var(--muted);font-size:14px;cursor:pointer;padding:10px 4px}
+.linkbtn:hover{color:var(--ch)}
+.curwrap{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.curbtn{border:1px solid var(--line-2);background:#fff;border-radius:10px;padding:8px 13px;font-size:14px;cursor:pointer;font-weight:600}
+.curbtn.sel{background:var(--ch);border-color:var(--ch);color:#fff}
+
+/* gate */
+.gate .field{margin-bottom:12px}
+.gate label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+.gate input{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;font-family:inherit;background:var(--paper)}
+.gate .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.gate .two{grid-template-columns:1fr}}
+.teaser{background:var(--ch-softer);border:1px solid var(--ch-soft);border-radius:14px;padding:16px;margin-bottom:18px}
+.teaser b{font-family:var(--disp)}
+.err{color:var(--bad);font-size:13px;margin-top:6px}
+
+/* ---------- REPORT ---------- */
+.rnav{position:sticky;top:57px;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.rnav-in{max-width:1180px;margin:0 auto;padding:9px 22px;display:flex;gap:6px;overflow-x:auto;align-items:center}
+.rnav button{white-space:nowrap;border:1px solid transparent;background:none;font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--muted);padding:7px 11px;border-radius:999px;cursor:pointer}
+.rnav button:hover{background:var(--ch-soft);color:var(--ch)}
+.rnav .spacer{flex:1}
+.report{padding:0 0 60px}
+.sec{background:#fff;border:1px solid var(--line);border-radius:22px;padding:30px;margin:22px auto;box-shadow:var(--shadow)}
+@media(max-width:600px){.sec{padding:22px 18px;border-radius:18px}}
+.partno{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--ch);margin-bottom:8px}
+.sec h2{font-size:clamp(25px,3.6vw,34px);font-weight:700;margin-bottom:10px}
+.sec .intro{font-size:15.5px;color:var(--muted);max-width:74ch;margin-bottom:8px}
+.blocklabel{font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;color:var(--muted-2);margin:26px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.handoff{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-size:14.5px;color:var(--muted);font-style:normal}
+
+/* verdict banner */
+.verdict{background:linear-gradient(135deg,#5A17DC 0%,#3B0BA0 60%,#25046B 100%);color:#fff;border-radius:22px;padding:32px;margin:22px auto;position:relative;overflow:hidden}
+.verdict:after{content:"";position:absolute;right:-60px;top:-60px;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.06)}
+.vtitle{font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:#C8B2FF;font-weight:700}
+.vword{font-size:clamp(30px,4.6vw,44px);font-weight:700;margin:10px 0 6px;letter-spacing:-.03em}
+.vmeaning{font-size:16px;color:#E6DEFF;max-width:62ch}
+.vscore{display:flex;align-items:baseline;gap:10px;margin-top:16px}
+.vscore b{font-family:var(--disp);font-size:44px;font-weight:700;line-height:1}
+.vscore span{font-size:14px;color:#C8B2FF}
+.vexplain{margin-top:12px;font-size:14.5px;color:#D9CDFF;max-width:70ch}
+.bands{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px;position:relative;z-index:2}
+@media(max-width:820px){.bands{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.bands{grid-template-columns:1fr}}
+.band{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:13px}
+.band .r{font-size:11px;letter-spacing:.1em;color:#B9A6EE;font-weight:700}
+.band .n{font-family:var(--disp);font-weight:600;font-size:15px;margin:4px 0 5px}
+.band .m{font-size:12.5px;color:#CFC2F2;line-height:1.45}
+.band.you{background:#fff;border-color:#fff;color:var(--ink)}
+.band.you .r{color:var(--ch)}
+.band.you .m{color:var(--muted)}
+.youtag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.1em;background:var(--ch);color:#fff;padding:3px 8px;border-radius:999px;margin-bottom:6px}
+.bandsnote{font-size:13px;color:#C8B2FF;margin-top:12px}
+
+/* walkthrough */
+.walk{background:var(--ink);color:#EFE9FF;border-radius:22px;padding:26px;margin:22px auto}
+.walk h3{color:#fff;font-size:19px;margin-bottom:6px}
+.walk p{font-size:14px;color:#B9B3CF}
+.stops{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:14px}
+@media(max-width:900px){.stops{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:540px){.stops{grid-template-columns:1fr 1fr}}
+.stop{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:12px;cursor:pointer;text-align:left;color:#EFE9FF}
+.stop:hover{background:rgba(110,43,242,.35);border-color:#9C6BFF}
+.stop .s{font-size:10.5px;letter-spacing:.1em;color:#A895E8;font-weight:700}
+.stop .t{font-family:var(--disp);font-size:14px;font-weight:600;margin:4px 0}
+.stop .m{font-size:11.5px;color:#9C95BC}
+
+.notice{background:var(--warn-bg);border:1px solid #EBCE93;border-radius:14px;padding:14px 16px;font-size:14px;color:#6B4703;margin:22px auto}
+
+/* 15 seconds */
+.fifteen{background:var(--ch-softer);border:1px solid var(--ch-soft);border-radius:16px;padding:20px}
+.fifteen h4{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ch);margin-bottom:12px}
+.fifteen ul{margin:0;padding-left:20px}
+.fifteen li{font-size:15.5px;margin-bottom:9px}
+.fifteen li:last-child{margin:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:14px}
+.tile{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:15px}
+.tile .lab{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:700}
+.tile .val{font-family:var(--disp);font-size:26px;font-weight:700;margin:5px 0 4px;letter-spacing:-.02em}
+.tile .sub{font-size:12.5px;color:var(--muted);line-height:1.45}
+
+/* ladder */
+.ladder{display:grid;gap:8px}
+.rung{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
+.rung .rt{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.rung .rr{font-size:11px;letter-spacing:.1em;font-weight:700;color:var(--muted-2)}
+.rung .rn{font-family:var(--disp);font-weight:600;font-size:16px}
+.rung .rd{font-size:13.5px;color:var(--muted);margin-top:4px}
+.rung.you{background:var(--ch);border-color:var(--ch);color:#fff}
+.rung.you .rr,.rung.you .rd{color:#DCCEFF}
+.rung.next{border-color:var(--ch);border-style:dashed}
+.rung .nx{font-size:13px;color:var(--ch);font-weight:600;margin-top:5px}
+
+/* area cards */
+.area{border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;background:#fff}
+.area-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.area-h .nm{font-family:var(--disp);font-size:18px;font-weight:600}
+.tag{font-size:10.5px;letter-spacing:.1em;font-weight:700;padding:3px 8px;border-radius:999px;text-transform:uppercase}
+.tag.weak{background:var(--bad-bg);color:var(--bad)}
+.tag.mid{background:var(--warn-bg);color:var(--warn)}
+.tag.strong{background:var(--good-bg);color:var(--good)}
+.area .sc{margin-left:auto;font-family:var(--disp);font-weight:700;font-size:19px}
+.area .def{font-size:14px;color:var(--muted);margin:8px 0 4px}
+.anchors{font-size:13px;color:var(--muted-2);margin-bottom:12px}
+.anchors div{margin-bottom:2px}
+.bar{position:relative;height:12px;border-radius:999px;background:var(--line);overflow:hidden;margin-bottom:12px}
+.bar .shade{position:absolute;left:40%;width:30%;top:0;bottom:0;background:rgba(110,43,242,.13)}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,var(--ch),#9C6BFF)}
+.arow{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:12px;align-items:flex-start}
+.arow .q{font-size:13.5px;color:var(--muted)}
+.arow .a{font-size:15px;font-weight:500}
+.arow .s{margin-left:auto;font-family:var(--disp);font-weight:700;font-size:15px;flex:0 0 auto}
+.moduleline{font-size:13px;color:var(--ch);font-weight:600;margin-top:10px}
+
+/* generic boxes */
+.box{border:1px solid var(--line);border-radius:16px;padding:18px;background:#fff;margin-top:14px}
+.box h4{font-size:16px;margin-bottom:8px}
+.box ul{margin:0;padding-left:20px}
+.box li{font-size:14.5px;margin-bottom:6px}
+.rule{background:var(--ch-softer);border-left:3px solid var(--ch);padding:10px 14px;border-radius:0 10px 10px 0;font-size:14px;margin:10px 0}
+.firstmove{background:var(--ink);color:#fff;border-radius:16px;padding:20px;margin-top:16px}
+.firstmove .k{font-size:11px;letter-spacing:.16em;color:#A895E8;font-weight:700}
+.firstmove h4{color:#fff;font-size:19px;margin:6px 0 8px}
+.firstmove p{color:#C9C2E0;font-size:14.5px}
+.firstmove p:last-child{margin:0}
+
+/* working */
+.working{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px}
+.working ul{margin:0;padding-left:20px}
+.working li{font-size:14.5px;margin-bottom:7px}
+.sum{font-family:var(--disp);font-weight:600;font-size:17px;background:#fff;border:1px dashed var(--line-2);border-radius:12px;padding:13px 15px;margin-top:12px}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:12px}
+.sl{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.sl .lab{font-size:13px;font-weight:600}
+.sl .from{font-size:12px;color:var(--muted-2);margin:3px 0 8px}
+.sl output{font-family:var(--disp);font-weight:700;font-size:20px;display:block;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--ch)}
+.resetline{margin-top:10px;font-size:14px}
+.resetline button{background:none;border:0;color:var(--ch);font-weight:600;cursor:pointer;text-decoration:underline;padding:0;font-size:14px}
+
+/* exposure */
+.checkgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.checkgrid{grid-template-columns:1fr}}
+.check{border:1px solid var(--line);border-radius:14px;padding:15px;background:#fff}
+.check h4{font-size:15.5px;margin-bottom:6px}
+.check p{font-size:13.5px;color:var(--muted);margin-bottom:9px}
+.pill{font-size:10.5px;font-weight:700;letter-spacing:.08em;padding:4px 9px;border-radius:999px;text-transform:uppercase}
+.pill.hi{background:var(--bad-bg);color:var(--bad)}
+.pill.md{background:var(--warn-bg);color:var(--warn)}
+.pill.lo{background:var(--good-bg);color:var(--good)}
+.setby{font-size:12px;color:var(--muted-2);margin-left:8px}
+
+/* modules legend */
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.mod{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--ch-softer)}
+.mod .n{font-family:var(--disp);font-weight:600;font-size:15px;color:var(--ch-deep)}
+.mod .d{font-size:13px;color:var(--muted);margin-top:4px}
+
+/* gap cards */
+.gap{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:14px;background:#fff}
+.gap-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;background:var(--paper);border-bottom:1px solid var(--line)}
+.gap-h .idx{font-size:11px;letter-spacing:.1em;font-weight:700;color:var(--muted-2)}
+.gap-h .ar{font-family:var(--disp);font-weight:600;font-size:15px}
+.gap-b{display:grid;grid-template-columns:1fr 1fr}
+@media(max-width:760px){.gap-b{grid-template-columns:1fr}}
+.gap-c{padding:16px}
+.gap-c:first-child{border-right:1px solid var(--line)}
+@media(max-width:760px){.gap-c:first-child{border-right:0;border-bottom:1px solid var(--line)}}
+.gap-c .ch{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--muted-2);margin-bottom:10px}
+.kv{margin-bottom:10px}
+.kv .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);font-weight:700}
+.kv .v{font-size:14.5px}
+.kv .v.quote{font-style:italic;color:var(--ink);font-size:15px}
+
+/* ranking */
+.rank{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;background:#fff}
+.rank .rh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.rank .rp{font-family:var(--disp);font-weight:700;color:var(--ch);font-size:18px}
+.rank .rn{font-family:var(--disp);font-weight:600;font-size:15.5px}
+.rank .dest{margin-left:auto;font-size:11px;letter-spacing:.08em;font-weight:700;text-transform:uppercase;color:var(--muted-2);background:var(--paper);border:1px solid var(--line);padding:4px 9px;border-radius:999px}
+.rank .rw{font-size:13.5px;color:var(--muted);margin-top:6px}
+
+/* plan */
+.states{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.states{grid-template-columns:1fr}}
+.state{border:1px solid var(--line);border-radius:16px;padding:18px}
+.state.today{background:var(--paper)}
+.state.day90{background:var(--ch-softer);border-color:var(--ch-soft)}
+.state .sh{font-size:11px;letter-spacing:.14em;font-weight:700;text-transform:uppercase;color:var(--muted-2);margin-bottom:10px}
+.state ul{margin:0;padding-left:18px}
+.state li{font-size:14px;margin-bottom:7px}
+.state .one{margin-top:10px;font-size:14px;font-style:italic;color:var(--muted)}
+.phase{border:1px solid var(--line);border-left:4px solid var(--ch);border-radius:0 16px 16px 0;padding:16px 18px;margin-bottom:12px;background:#fff}
+.phase .ph{font-size:11px;letter-spacing:.14em;font-weight:700;text-transform:uppercase;color:var(--ch)}
+.phase h4{font-size:17px;margin:6px 0}
+.phase .by{font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--muted-2);margin-bottom:8px}
+.phase p{font-size:14.5px;color:var(--muted)}
+.phase .rec{font-size:14px;background:var(--paper);border-radius:10px;padding:10px 12px;margin-top:8px}
+.phase.later{border-left-color:var(--line-2)}
+.phase.later .ph{color:var(--muted-2)}
+.chartbox{border:1px solid var(--line);border-radius:16px;padding:18px;background:#fff;margin-top:14px}
+.chartbox svg{width:100%;height:auto;display:block}
+
+/* receipts */
+.rcpt{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:88px 1fr;gap:12px}
+@media(max-width:600px){.rcpt{grid-template-columns:1fr}}
+.rcpt .tp{font-size:10.5px;letter-spacing:.1em;font-weight:700;text-transform:uppercase;color:#fff;background:var(--ch);padding:3px 8px;border-radius:999px;height:fit-content;text-align:center}
+.rcpt .tp.typed{background:var(--ink)}
+.rcpt .qq{font-size:13px;color:var(--muted)}
+.rcpt .aa{font-size:15px;font-weight:500;margin:2px 0}
+.rcpt .rr{font-size:13.5px;color:var(--ch-deep)}
+
+/* glossary */
+.gl{border-top:1px solid var(--line);padding:12px 0}
+.gl .t{font-family:var(--disp);font-weight:600;font-size:15.5px}
+.gl .d{font-size:14px;color:var(--muted)}
+
+/* closing */
+.closing{background:linear-gradient(135deg,#5A17DC,#2C0680);color:#fff;border-radius:22px;padding:32px;margin:22px auto}
+.closing h3{color:#fff;font-size:clamp(22px,3vw,30px);margin-bottom:10px}
+.closing p{color:#DCCEFF;font-size:15.5px;max-width:66ch}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.acts button{border-radius:999px;padding:13px 20px;font-size:14.5px;font-weight:600;cursor:pointer;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff}
+.acts button.main{background:#fff;color:#3B0BA0;border-color:#fff}
+.acts button:hover{background:rgba(255,255,255,.22)}
+.acts button.main:hover{background:#F0E9FF}
+.footnote{font-size:13px;color:#B9A6EE;margin-top:18px;line-height:1.6}
+.repfoot{text-align:center;font-size:12.5px;color:var(--muted-2);padding:24px 0 10px}
+@media print{.topbar,.rnav,.acts,.walk,.notice{display:none}.sec{break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="logo">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <path d="M4 21c0-8 4.5-13 11-15.5-2 3-2.8 5.4-3 8.2 2-2.2 4.6-3.4 7.6-3.6-1.4 6.3-6 10.4-11.4 10.9H4z" fill="#6E2BF2"/>
+        <circle cx="19.5" cy="5.5" r="2.4" fill="#0D0D14"/>
+      </svg>
+      ChartHop
+    </div>
+    <div class="topbar-tag">The Board Question Check</div>
+    <div class="topbar-right">
+      <button class="pillbtn" id="restartTop" type="button">Start again</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ HOME ============ -->
+<main id="home">
+  <section class="hero">
+    <div class="hero-in">
+      <div>
+        <div class="eyebrow">A free four minute check · no demo, no quote</div>
+        <h1>Your CEO asks what the reorg costs.<em>How long until they know?</em></h1>
+        <p class="hero-sub">Then the CFO asks who sits outside their pay band, and the board asks for headcount against plan. This check scores the four things that decide whether those answers land in the meeting or three days after the decision was already made. It prices the delay in your own figures and names what closes each gap.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="startBtn" type="button">Start the check <span aria-hidden="true">›</span></button>
+          <button class="btn btn-ghost" id="learnBtn" type="button">What it asks</button>
+        </div>
+        <div class="hero-meta">
+          <span class="chip">4 minutes</span>
+          <span class="chip">14 tapped questions</span>
+          <span class="chip">Your figures only</span>
+          <span class="chip">No price appears anywhere</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="stage" id="stage">
+          <div class="stage-head"><span class="dotlive"></span> Live · one org, two versions of it</div>
+          <svg class="stage-svg" viewBox="0 0 420 280" role="img" aria-label="An org chart drifting into two disagreeing versions, then snapping back into one">
+            <defs>
+              <linearGradient id="lnHR" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#C8B2FF"/><stop offset="100%" stop-color="#8C5BFF"/>
+              </linearGradient>
+            </defs>
+            <g id="gFIN" opacity=".85">
+              <g stroke="#ffffff" stroke-opacity=".28" stroke-width="1.4" fill="none">
+                <path d="M210 60 V88 H120 V112"/><path d="M210 88 H300 V112"/><path d="M210 60 V112"/>
+                <path d="M120 136 V158 H80 V180"/><path d="M120 158 H160 V180"/>
+                <path d="M300 136 V158 H262 V180"/><path d="M300 158 H340 V180"/>
+              </g>
+              <g fill="#0D0D14" stroke="#ffffff" stroke-opacity=".35">
+                <rect x="186" y="42" width="48" height="18" rx="5"/>
+                <rect x="96" y="112" width="48" height="24" rx="5"/>
+                <rect x="276" y="112" width="48" height="24" rx="5"/>
+                <rect x="60" y="180" width="40" height="18" rx="5"/>
+                <rect x="140" y="180" width="40" height="18" rx="5"/>
+                <rect x="242" y="180" width="40" height="18" rx="5"/>
+                <rect x="320" y="180" width="40" height="18" rx="5"/>
+              </g>
+            </g>
+            <g id="gHR">
+              <g stroke="url(#lnHR)" stroke-width="1.6" fill="none">
+                <path d="M210 60 V88 H120 V112"/><path d="M210 88 H300 V112"/><path d="M210 60 V112"/>
+                <path d="M120 136 V158 H80 V180"/><path d="M120 158 H160 V180"/>
+                <path d="M300 136 V158 H262 V180"/><path d="M300 158 H340 V180"/>
+              </g>
+              <g fill="#6E2BF2">
+                <rect x="186" y="42" width="48" height="18" rx="5"/>
+                <rect x="96" y="112" width="48" height="24" rx="5"/>
+                <rect x="276" y="112" width="48" height="24" rx="5"/>
+                <rect x="60" y="180" width="40" height="18" rx="5"/>
+                <rect x="140" y="180" width="40" height="18" rx="5"/>
+                <rect x="242" y="180" width="40" height="18" rx="5"/>
+                <rect x="320" y="180" width="40" height="18" rx="5"/>
+              </g>
+              <g fill="#EFE9FF" font-family="Inter, sans-serif" font-size="9">
+                <text x="110" y="128">Engineering</text>
+                <text x="288" y="128">Operations</text>
+              </g>
+            </g>
+            <g id="pings"></g>
+          </svg>
+          <div class="numchip hr" id="chipHR">HR says 412</div>
+          <div class="numchip fin" id="chipFIN">Finance says 397</div>
+          <div class="stage-status" id="stageStatus">Two teams, one month, two headcounts.</div>
+          <div class="stage-legend">
+            <span class="lgd"><i class="sw" style="background:#6E2BF2"></i> the org HR reports</span>
+            <span class="lgd"><i class="sw" style="background:#0D0D14;border:1px solid rgba(255,255,255,.4)"></i> the org Finance budgets for</span>
+            <span class="lgd"><i class="sw" style="background:#8CF3C4"></i> one agreed number</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="homebody" id="homebody">
+    <div class="wrap">
+      <div class="kicker">What this check is</div>
+      <h2 class="h2">Not a maturity model. Not a software comparison.</h2>
+      <p class="lead">ChartHop already publishes both of those. This is a different thing. It looks at the gap between a question being asked and somebody being able to answer it, and at what that gap costs you. Four areas, scored from what you tap. One number, built only from figures you supply.</p>
+
+      <div class="grid3">
+        <div class="card"><h4>It scores four areas</h4><p>One set of numbers, speed to answer, pay decisions, control and trust. Each runs 1 to 10 and says what a 1 and a 10 look like, so the score means something.</p></div>
+        <div class="card"><h4>It prices the delay</h4><p>Using the people, hours and hourly cost you give us. The arithmetic is printed on the page. Nothing is invented and no ChartHop price appears anywhere.</p></div>
+        <div class="card"><h4>It names the fix</h4><p>Every gap sits next to the part of ChartHop accountable for closing it, and the order to work in. A gap with no named owner is only a complaint.</p></div>
+      </div>
+
+      <div class="qpeek" id="peek">
+        <div class="kicker">The questions behind it</div>
+        <h3 style="font-size:20px">Eight of these decide your score</h3>
+        <ul>
+          <li><b>01</b> When HR and Finance report headcount for the same month, do the numbers match?</li>
+          <li><b>02</b> How many systems and spreadsheets hold the people data you rely on?</li>
+          <li><b>03</b> Your CEO asks what a proposed reorg costs. How long until they have it?</li>
+          <li><b>04</b> How is a headcount scenario built today?</li>
+          <li><b>05</b> Asked right now, could you say who sits outside their pay band?</li>
+          <li><b>06</b> How does a pay cycle actually run?</li>
+          <li><b>07</b> During a reorg, who can see the plan?</li>
+          <li><b>08</b> Could you show an auditor who changed a salary field, and when?</li>
+        </ul>
+      </div>
+
+      <div class="whatbox">
+        <h4>Three things this will not do</h4>
+        <p>It will not quote you. There is no price in the report, for anything.</p>
+        <p>It will not invent a number. Where something cannot be honestly priced, it is shown as a count and the missing inputs are named.</p>
+        <p>It will not average away your weak spot. The verdict follows your lowest scoring area, never the average, because the org moves at the pace of the part nobody is looking at.</p>
+      </div>
+
+      <div class="startrow">
+        <button class="btn btn-brand" id="startBtn2" type="button">Start the check <span aria-hidden="true">›</span></button>
+        <span class="smallnote">Four minutes. You can go back at any point. Nothing is sent until you choose to unlock the report.</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ QUESTIONS ============ -->
+<main id="flow" class="hide">
+  <div class="qwrap">
+    <div class="progressbar"><i id="prog"></i></div>
+    <div class="qmeta"><span id="qcount"></span><span id="qphase"></span></div>
+    <div id="qslot"></div>
+  </div>
+</main>
+
+<!-- ============ REPORT ============ -->
+<main id="report" class="hide">
+  <div class="rnav"><div class="rnav-in" id="rnav"></div></div>
+  <div class="report narrow" id="reportBody"></div>
+</main>
+
+<script>
+/* ============================================================
+   DATA
+   ============================================================ */
+const CUR = {
+  USD:{sym:'$',name:'US dollar'}, GBP:{sym:'£',name:'pound'}, EUR:{sym:'€',name:'euro'},
+  CAD:{sym:'C$',name:'Canadian dollar'}, AUD:{sym:'A$',name:'Australian dollar'}
+};
+
+const AREAS = {
+  numbers:{
+    name:'One set of numbers',
+    def:'Whether HR and Finance are working from the same headcount, without anyone rebuilding it by hand.',
+    one:'1 looks like: every team keeps its own version and nobody knows which is right',
+    ten:'10 looks like: one live source, and both teams quote the same number without checking',
+    holds:'Whether any plan built this month is built on a real number',
+    holdsWhy:'A plan built on two headcounts is not a plan, it is a negotiation with a spreadsheet.',
+    module:'HRIS · Integrations',
+    move:'Put one live source of people numbers behind both teams',
+    moveWhy:'Every other fix on this list depends on there being one number to fix things against.'
+  },
+  speed:{
+    name:'Speed to answer',
+    def:'Whether the questions leadership actually asks can be answered while they are still in the room.',
+    one:'1 looks like: every question becomes a project with an owner and a due date',
+    ten:'10 looks like: the question is typed and the answer appears, on the live org',
+    holds:'Whether decisions wait for data or data arrives after the decision',
+    holdsWhy:'An answer that lands after the call was made is a record, not an input.',
+    module:'Headcount Planning · Ask ChartHop AI',
+    move:'Make the five questions you get asked most answerable on screen',
+    moveWhy:'It is the fastest visible win, and it is what gets the rest of this funded.'
+  },
+  pay:{
+    name:'Pay decisions',
+    def:'Whether pay can be explained, budgeted and defended without a week of spreadsheet work.',
+    one:'1 looks like: bands exist somewhere, and nobody could produce the exceptions today',
+    ten:'10 looks like: one cycle, budget visible live, every exception listed and reasoned',
+    holds:'Whether a pay decision can be defended to an employee, a regulator or a board',
+    holdsWhy:'Pay you cannot explain is pay you will eventually be asked to explain, at the worst moment.',
+    module:'Compensation Reviews · Analytics',
+    move:'Run the next pay cycle in one place with the budget visible as you go',
+    moveWhy:'A cycle is a fixed event with a date, which makes it the easiest thing to change first.'
+  },
+  control:{
+    name:'Control and trust',
+    def:'Whether sensitive people data can be shared with exactly the right people, and shown to an auditor afterwards.',
+    one:'1 looks like: sensitive plans live in files on laptops and email threads',
+    ten:'10 looks like: access set per person in the system, every change logged',
+    holds:'Whether you can move fast on a sensitive change without creating a risk',
+    holdsWhy:'The workaround people reach for when access is hard is always less safe than the system was.',
+    module:'HRIS access controls · Analytics',
+    move:'Set who can see what before the next sensitive plan is written',
+    moveWhy:'It costs configuration, not headcount, and it is the one gap that gets more expensive with scale.'
+  }
+};
+
+const BANDS = [
+  {min:0,   max:4,  name:'Reporting on your org',   who:'Teams where the monthly people report is itself a project.',
+   mean:'Every people question becomes a piece of work. The answer arrives after the decision.'},
+  {min:4,   max:6,  name:'Assembling the answer',   who:'Teams who can get there, as long as one particular person is not on holiday.',
+   mean:'You can produce the answer, but somebody rebuilds it by hand every time it is asked.'},
+  {min:6,   max:8,  name:'Answering in the room',   who:'Teams with a real system of record and a few remaining manual seams.',
+   mean:'Most questions are answered while people are still in the meeting. A few still take a day.'},
+  {min:8,   max:10, name:'Running the org',         who:'Teams where HR and Finance quote the same number without checking with each other.',
+   mean:'The numbers are the same for everyone, and the decision happens on the spot.'}
+];
+
+const MODULES = {
+  'HRIS':'One home for people data, org charts and records, so there is a single number to work from.',
+  'Integrations':'Over 100 connections into payroll, ATS and finance systems, so data arrives rather than gets re-keyed.',
+  'Headcount Planning':'Visual scenario modelling on the live org, with budget impact calculated as changes are drafted.',
+  'Ask ChartHop AI':'Conversational AI over your own people and business data. Type the question, get the answer.',
+  'Compensation Reviews':'One pay cycle with budget visible live, bands applied and exceptions listed.',
+  'Analytics':'Board ready people insight from the same data everyone else is using.',
+  'Access controls':'Who can see what, set per person in the system, with a change history behind it.'
+};
+
+/* seats */
+const SEATS = {
+  people:{label:'I lead HR or People', line:'You are closest to the data, so the first move is one that makes your numbers usable by somebody else without you in the room.'},
+  finance:{label:'I lead Finance', line:'You are closest to the budget, so the first move is one that makes the headcount number stop moving after you have modelled on it.'},
+  exec:{label:'I lead the business or Operations', line:'You are closest to the decision, so the first move is one that shortens the gap between asking and knowing.'}
+};
+
+/* questions */
+const Q = [
+  {id:'seat', type:'lane', area:null, q:'Which of these is closest to you?',
+   help:'It changes the language of the report and which first move you are pointed at. It never changes a score.',
+   opts:[{t:'I lead HR or People',v:'people'},{t:'I lead Finance',v:'finance'},{t:'I lead the business or Operations',v:'exec'}]},
+
+  {id:'size', type:'route', q:'Roughly how many people are in the organisation?',
+   help:'It sets the language and the examples. It is not scored.',
+   opts:[{t:'Under 50',v:'Under 50'},{t:'50 to 1,000',v:'50 to 1,000'},{t:'1,000 to 10,000',v:'1,000 to 10,000'},{t:'More than 10,000',v:'More than 10,000'}]},
+
+  {id:'change', type:'route', q:'What is coming in the next twelve months?',
+   help:'Pick the biggest one. It is not scored, but it changes what the plan puts first.',
+   opts:[{t:'Growth and hiring',v:'Growth and hiring'},{t:'A reorg or a reduction',v:'A reorg or a reduction'},{t:'An acquisition or a merger',v:'An acquisition or a merger'},{t:'Steady, no big change planned',v:'Steady, no big change planned'}]},
+
+  {id:'n1', type:'score', area:'numbers', q:'When HR and Finance both report headcount for the same month, what happens?',
+   help:'Think of the last time both numbers were in the same room.',
+   opts:[{t:'They match, every time',s:9},{t:'They match once someone reconciles them',s:6},{t:'They usually differ and we pick one',s:3},{t:'We have quietly stopped comparing them',s:1.5}],
+   hurts:'Two headcounts means every plan built this month starts with an argument about which one is real, before anyone gets to the decision.',
+   fix:'Connect the systems of record so both teams read the same live number.',
+   owner:'HRIS', ownerWhy:'It removes the second number rather than reconciling it faster.',
+   good:'HR and Finance quote the same figure in the same meeting, and neither checks first.'},
+
+  {id:'n2', type:'score', area:'numbers', q:'How many separate systems or spreadsheets hold people data you actually rely on?',
+   help:'Count anything a decision has been made from in the last quarter.',
+   opts:[{t:'One',s:9},{t:'Two or three',s:6.5},{t:'Four to six',s:4},{t:'More than six',s:2}],
+   hurts:'Each extra source is another place the number can be right and another place it can be stale, and nobody can tell which from the outside.',
+   fix:'Bring the sources into one platform through integrations rather than exports.',
+   owner:'Integrations', ownerWhy:'It stops the copies existing rather than keeping them in sync.',
+   good:'One place to look, and everything else feeds it automatically.'},
+
+  {id:'s1', type:'score', area:'speed', q:'Your CEO asks what a proposed reorg would cost. How long until they have the answer?',
+   help:'Not the polished deck. The number.',
+   opts:[{t:'Minutes, on screen',s:9},{t:'Same day',s:7},{t:'A few days',s:4},{t:'Longer than a week',s:2}],
+   hurts:'The decision does not wait for the answer. It gets made on instinct and the number arrives later to confirm or embarrass it.',
+   fix:'Model the change on the live org chart with budget calculated as it is drafted.',
+   owner:'Headcount Planning', ownerWhy:'The cost is computed while the scenario is being built, not after.',
+   good:'The scenario and its cost are on screen before the conversation ends.'},
+
+  {id:'s2', type:'score', area:'speed', q:'How is a headcount scenario put together today?',
+   help:'The one you would use for next year, or for a freeze.',
+   opts:[{t:'In a planning tool, on the live org',s:9},{t:'In a tool, but re-keyed from exports',s:6},{t:'Spreadsheets emailed round to managers',s:3},{t:'One person builds it and everyone waits',s:2}],
+   hurts:'A scenario that takes days to build only gets built once, so you end up choosing between one option and doing nothing.',
+   fix:'Give managers a guided request flow that lands in one plan with approvals attached.',
+   owner:'Headcount Planning', ownerWhy:'It turns dozens of spreadsheets into one plan with a visible approval trail.',
+   good:'Three scenarios exist side by side and the leadership team compares them in one sitting.'},
+
+  {id:'p1', type:'score', area:'pay', q:'If someone asked right now who sits outside their pay band, how would you answer?',
+   help:'Right now, not after a project.',
+   opts:[{t:'Pull it up in one place',s:9},{t:'Build it from exports, a day or two',s:5.5},{t:'Ask around and give a best guess',s:3},{t:'We do not hold bands in a way that allows that',s:1.5}],
+   hurts:'Pay exceptions you cannot list are pay exceptions you cannot defend, and they surface at review time, in an employment claim or in a diligence request.',
+   fix:'Hold bands against live employee data so exceptions are a view, not a project.',
+   owner:'Compensation Reviews', ownerWhy:'The comparison runs on the same record the pay decision was made on.',
+   good:'The exception list is a screen, and every entry has a reason next to it.'},
+
+  {id:'p2', type:'score', area:'pay', q:'How does a pay cycle actually run?',
+   help:'Describe the real one, not the documented one.',
+   opts:[{t:'One system, budget visible as decisions are made',s:9},{t:'A central tool plus side spreadsheets',s:5.5},{t:'Spreadsheets per manager, merged at the end',s:3},{t:'Email and documents',s:1.5}],
+   hurts:'When the budget only becomes visible at the merge, the cycle ends in a round of takebacks, which is the most expensive way to say no.',
+   fix:'Run the cycle in one place with the budget updating as managers make decisions.',
+   owner:'Compensation Reviews', ownerWhy:'Managers see the constraint while they are deciding rather than after.',
+   good:'The cycle closes on budget without a single reversal conversation.'},
+
+  {id:'c1', type:'score', area:'control', q:'During a reorg or a reduction, who can see the plan?',
+   help:'The version with names in it.',
+   opts:[{t:'Access is set per person, in the system',s:9},{t:'Controlled, by keeping the file off the system',s:5},{t:'Whoever is on the email thread',s:2.5},{t:'Honestly, we are not certain',s:1.5}],
+   hurts:'A sensitive plan on a laptop is a leak waiting for a forwarded attachment, and the people it affects find out in the worst possible way.',
+   fix:'Build the scenario privately in the system with access controlled per person.',
+   owner:'Access controls', ownerWhy:'It makes the safe way also the convenient way, which is the only version people follow.',
+   good:'The plan is built in one place, shared deliberately, and nothing sensitive leaves it.'},
+
+  {id:'c2', type:'score', area:'control', q:'If an auditor asked who changed a salary field, and when, could you show them?',
+   help:'Any regulated, listed or acquisitive organisation gets asked this eventually.',
+   opts:[{t:'Yes, in a few clicks',s:9},{t:'Yes, with some digging',s:6},{t:'Probably not',s:3},{t:'No',s:1.5}],
+   hurts:'The absence of a change history is not neutral. In an audit or a diligence process it is read as a control weakness, and it is priced as one.',
+   fix:'Keep people data in a system that logs changes as a matter of course.',
+   owner:'HRIS', ownerWhy:'The history is a by product of working in the system rather than a separate exercise.',
+   good:'The answer takes minutes and nobody has to reconstruct anything.'},
+
+  {id:'m1', type:'size', q:'How many people across HR, Finance and Operations touch people data in a normal month?',
+   help:'Pulling it, checking it, reconciling it or re-keying it. Include yourself.',
+   opts:[{t:'1 to 3',v:2},{t:'4 to 8',v:6},{t:'9 to 20',v:14},{t:'More than 20',v:25}]},
+
+  {id:'m2', type:'size', q:'How many hours a week does each of them spend on that?',
+   help:'Pulling, checking, reconciling, re-keying, rebuilding the same view.',
+   opts:[{t:'Under 2 hours',v:1.5},{t:'2 to 5 hours',v:3.5},{t:'5 to 10 hours',v:7.5},{t:'More than 10 hours',v:12}]},
+
+  {id:'m3', type:'size', q:'Roughly what does an hour of that person\u2019s time cost you, all in?',
+   help:'Salary plus employer costs, divided out. A rough band is fine.',
+   opts:[{t:'About 40 an hour',v:40},{t:'About 60 an hour',v:60},{t:'About 85 an hour',v:85},{t:'About 120 an hour',v:120}], currency:true},
+
+  {id:'m4', type:'size', q:'How many times a quarter does a leader or the board ask a people question that takes more than a day to answer?',
+   help:'This one is counted, never turned into money. The report explains why.',
+   opts:[{t:'1 or 2',v:2},{t:'3 to 5',v:4},{t:'6 to 10',v:8},{t:'More than 10',v:14}]},
+
+  {id:'goal', type:'goal', q:'What one outcome do you most want in the next twelve months?',
+   help:'Whichever you pick is quoted at the top of the plan, and it promotes the area that serves it to the front of the order.',
+   opts:[
+     {t:'Get HR and Finance working from one plan',v:'Get HR and Finance working from one plan',area:'numbers'},
+     {t:'Cut the time it takes to answer leadership',v:'Cut the time it takes to answer leadership',area:'speed'},
+     {t:'Make pay decisions defensible',v:'Make pay decisions defensible',area:'pay'},
+     {t:'Be ready for an audit, a reorg or an acquisition',v:'Be ready for an audit, a reorg or an acquisition',area:'control'}
+   ]}
+];
+
+const WEEKS = 46;
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const S = {
+  step:0, cur:'USD', ans:{}, typed:{},
+  gate:{first:'',last:'',company:'',email:''},
+  people:null, hours:null, rate:null, slow:null,
+  assume:[15,35,55]
+};
+
+const $ = s=>document.querySelector(s);
+const el = (t,c,h)=>{const e=document.createElement(t); if(c)e.className=c; if(h!==undefined)e.innerHTML=h; return e;};
+const money = n => CUR[S.cur].sym + Math.round(n).toLocaleString('en-US');
+const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const go = (node)=>{ if(node) node.scrollIntoView({behavior:'smooth',block:'start'}); };
+
+/* ============================================================
+   HOME SIGNATURE ANIMATION
+   ============================================================ */
+(function(){
+  const stage=$('#stage'), hr=$('#chipHR'), fin=$('#chipFIN'), st=$('#stageStatus');
+  if(!stage) return;
+  const script=[
+    {cls:'split', hr:'HR says 412', fin:'Finance says 397', txt:'Two teams, one month, two headcounts.'},
+    {cls:'split', hr:'HR says 412', fin:'Finance says 397', txt:'Somebody spends a morning finding the fifteen.'},
+    {cls:'merged', hr:'412', fin:'Finance says 397', txt:'One number. The question is how long that took.'},
+    {cls:'', hr:'HR says 412', fin:'Finance says 397', txt:'Next month it drifts again.'}
+  ];
+  let i=0;
+  function tick(){
+    const s=script[i%script.length];
+    stage.className='stage '+s.cls;
+    hr.textContent=s.hr; fin.textContent=s.fin; st.textContent=s.txt;
+    i++;
+  }
+  tick(); setInterval(tick, 3200);
+  // parallax
+  stage.addEventListener('pointermove', e=>{
+    const r=stage.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+    stage.style.transform=`perspective(900px) rotateY(${x*5}deg) rotateX(${-y*5}deg)`;
+  });
+  stage.addEventListener('pointerleave', ()=>{ stage.style.transform=''; });
+})();
+
+$('#learnBtn').onclick = ()=> go($('#peek'));
+$('#startBtn').onclick = start;
+$('#startBtn2').onclick = start;
+$('#restartTop').onclick = ()=>{ if(confirm('Clear your answers and go back to the start?')) location.reload(); };
+
+function start(){ S.step=0; $('#home').classList.add('hide'); $('#flow').classList.remove('hide'); window.scrollTo(0,0); renderStep(); }
+
+/* ============================================================
+   QUESTION FLOW
+   ============================================================ */
+const TOTAL = Q.length + 1; // + gate
+
+function renderStep(){
+  const slot=$('#qslot'); slot.innerHTML='';
+  $('#prog').style.width = ((S.step)/TOTAL*100)+'%';
+  $('#qcount').textContent = S.step < Q.length ? `Question ${S.step+1} of ${Q.length}` : 'Last step';
+  $('#qphase').textContent = S.step < Q.length ? (Q[S.step].area ? AREAS[Q[S.step].area].name : (Q[S.step].type==='size'?'Your figures':'Setting the scene')) : 'Unlock your report';
+
+  if(S.step >= Q.length){ renderGate(slot); return; }
+
+  const q=Q[S.step];
+  const card=el('div','qcard');
+  if(q.area) card.appendChild(el('div','qarea', esc(AREAS[q.area].name)));
+  else card.appendChild(el('div','qarea', q.type==='size'?'Your own figures':'Setting the scene'));
+  card.appendChild(el('h2','qtitle', esc(q.q)));
+  if(q.help) card.appendChild(el('p','qhelp', esc(q.help)));
+
+  if(q.currency){
+    const cw=el('div');
+    cw.appendChild(el('div','qhelp','<strong>Currency.</strong> This changes the symbol used throughout the report. It never changes the amount.'));
+    const row=el('div','curwrap');
+    Object.keys(CUR).forEach(k=>{
+      const b=el('button','curbtn'+(S.cur===k?' sel':''), CUR[k].sym+' '+k);
+      b.type='button';
+      b.onclick=()=>{ S.cur=k; renderStep(); };
+      row.appendChild(b);
+    });
+    cw.appendChild(row);
+    card.appendChild(cw);
+    card.appendChild(el('div','',' '));
+  }
+
+  const opts=el('div','opts');
+  q.opts.forEach(o=>{
+    const label = q.currency ? o.t.replace('40', CUR[S.cur].sym+'40').replace('60', CUR[S.cur].sym+'60').replace('85', CUR[S.cur].sym+'85').replace('120', CUR[S.cur].sym+'120') : o.t;
+    const sel = S.ans[q.id] && S.ans[q.id].t===o.t;
+    const b=el('button','opt'+(sel?' sel':''), `<span class="tick"></span><span>${esc(label)}</span>`);
+    b.type='button';
+    b.onclick=()=>{ S.ans[q.id]={t:o.t, label:label, s:o.s, v:o.v, area:o.area}; next(); };
+    opts.appendChild(b);
+  });
+  card.appendChild(opts);
+
+  // own words
+  if(q.type==='score' || q.type==='goal'){
+    const ow=el('div','ownwords');
+    ow.innerHTML = `<label for="ow_${q.id}">Or answer in your own words</label>
+      <textarea id="ow_${q.id}" placeholder="Type anything you want the report to quote back.">${esc(S.typed[q.id]||'')}</textarea>
+      <div class="rule">Typed answers are quoted word for word in the report and in the receipts. They shape what the report says and they never change a score, because a score needs a tapped option behind it.</div>`;
+    const mic=el('button','micbtn','Speak your answer');
+    mic.type='button';
+    ow.appendChild(mic);
+    card.appendChild(ow);
+    const ta=ow.querySelector('textarea');
+    ta.addEventListener('input', ()=>{ S.typed[q.id]=ta.value; });
+    setupMic(mic, ta, q.id);
+  }
+
+  const nav=el('div','qnav');
+  const back=el('button','linkbtn', S.step===0 ? '‹ Back to the home screen' : '‹ Back');
+  back.type='button';
+  back.onclick=()=>{ if(S.step===0){ $('#flow').classList.add('hide'); $('#home').classList.remove('hide'); window.scrollTo(0,0);} else { S.step--; renderStep(); } };
+  nav.appendChild(back);
+  if(S.ans[q.id]){
+    const fwd=el('button','linkbtn','Next ›'); fwd.type='button'; fwd.onclick=next; nav.appendChild(fwd);
+  }
+  card.appendChild(nav);
+  slot.appendChild(card);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function setupMic(btn, ta, id){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ btn.remove(); return; }
+  let rec=null, on=false;
+  btn.onclick=()=>{
+    if(on && rec){ rec.stop(); return; }
+    rec=new SR(); rec.lang='en-GB'; rec.interimResults=false; rec.continuous=false;
+    rec.onstart=()=>{ on=true; btn.classList.add('on'); btn.textContent='Listening, tap to stop'; };
+    rec.onend=()=>{ on=false; btn.classList.remove('on'); btn.textContent='Speak your answer'; };
+    rec.onresult=e=>{ const t=e.results[0][0].transcript; ta.value=(ta.value?ta.value+' ':'')+t; S.typed[id]=ta.value; };
+    rec.start();
+  };
+}
+
+function next(){ S.step++; renderStep(); }
+
+/* ---------- gate ---------- */
+function renderGate(slot){
+  const w=weakest();
+  const card=el('div','qcard gate');
+  card.innerHTML = `
+    <div class="qarea">One step left</div>
+    <h2 class="qtitle">Your report is built. Where should it go?</h2>
+    <div class="teaser">
+      <b>What is already worked out.</b> Your weakest of four areas is <b>${esc(AREAS[w.id].name)}</b>, which sets your verdict band.
+      The full report opens with the band and what it means, then prices what standing still costs a year using the three figures you gave us, names the one risk your answers point at that you did not raise yourself, matches every gap to the part of ChartHop that closes it, and sequences the first ninety days.
+    </div>
+    <div class="two">
+      <div class="field"><label for="gf">First name</label><input id="gf" autocomplete="given-name"></div>
+      <div class="field"><label for="gl">Surname</label><input id="gl" autocomplete="family-name"></div>
+    </div>
+    <div class="field"><label for="gc">Company</label><input id="gc" autocomplete="organization"></div>
+    <div class="field"><label for="ge">Work email</label><input id="ge" type="email" autocomplete="email"></div>
+    <div id="gerr"></div>
+  `;
+  const btn=el('button','btn btn-brand','Open my report ›'); btn.type='button';
+  btn.style.marginTop='10px';
+  btn.onclick=()=>{
+    const f=$('#gf').value.trim(), l=$('#gl').value.trim(), c=$('#gc').value.trim(), e=$('#ge').value.trim();
+    if(!f||!l||!c||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){
+      $('#gerr').innerHTML='<div class="err">All four fields are needed, and the email has to be a real address. The report is written using your name and company.</div>';
+      return;
+    }
+    S.gate={first:f,last:l,company:c,email:e};
+    buildReport();
+  };
+  card.appendChild(btn);
+  const nav=el('div','qnav');
+  const back=el('button','linkbtn','‹ Back to the last question'); back.type='button';
+  back.onclick=()=>{ S.step--; renderStep(); };
+  nav.appendChild(back); card.appendChild(nav);
+  card.appendChild(el('div','smallnote','This is a preview build. Nothing is sent anywhere and no email is generated. In the live version the report emails itself here and the lead reaches the ChartHop team.'));
+  slot.appendChild(card);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ============================================================
+   SCORING
+   ============================================================ */
+function scoredFor(areaId){ return Q.filter(q=>q.type==='score' && q.area===areaId); }
+function areaScore(areaId){
+  const qs=scoredFor(areaId).filter(q=>S.ans[q.id]);
+  if(!qs.length) return null;
+  return qs.reduce((a,q)=>a+S.ans[q.id].s,0)/qs.length;
+}
+function allAreas(){
+  return Object.keys(AREAS).map(id=>({id, ...AREAS[id], score: areaScore(id)}));
+}
+function weakest(){ return allAreas().slice().sort((a,b)=>a.score-b.score)[0]; }
+function bandFor(v){ return BANDS.find(b=> v>=b.min && (v<b.max || b.max===10)) || BANDS[0]; }
+function gaps(){
+  return Q.filter(q=>q.type==='score' && S.ans[q.id] && S.ans[q.id].s < 6.5)
+    .map(q=>({q, a:S.ans[q.id], area:AREAS[q.area], areaId:q.area, score:S.ans[q.id].s}))
+    .sort((a,b)=>a.score-b.score);
+}
+function sizes(){
+  const p = S.people ?? (S.ans.m1?S.ans.m1.v:6);
+  const h = S.hours  ?? (S.ans.m2?S.ans.m2.v:3.5);
+  const r = S.rate   ?? (S.ans.m3?S.ans.m3.v:60);
+  const annual = p*h*WEEKS*r;
+  return {p,h,r,annual, monthly:annual/12, hours:p*h*WEEKS, perPerson:annual/p};
+}
+
+/* ============================================================
+   REPORT
+   ============================================================ */
+function buildReport(){
+  $('#flow').classList.add('hide');
+  $('#report').classList.remove('hide');
+  renderReport();
+  window.scrollTo(0,0);
+}
+
+function renderReport(){
+  const R=$('#reportBody'); R.innerHTML='';
+  const nav=$('#rnav'); nav.innerHTML='';
+  [['1 · DIAGNOSIS','p1'],['2 · COST','p2'],['3 · FIX MAP','p4'],['4 · PLAN','p5'],['5 · RECEIPTS','p6'],['APPENDIX','pa']]
+    .forEach(([t,id])=>{ const b=el('button','',t); b.type='button'; b.onclick=()=>go(document.getElementById(id)); nav.appendChild(b); });
+  nav.appendChild(el('span','spacer'));
+  const sa=el('button','','Start again'); sa.type='button'; sa.onclick=()=>{ if(confirm('Clear your answers and go back to the start?')) location.reload(); };
+  nav.appendChild(sa);
+
+  const areas=allAreas().sort((a,b)=>a.score-b.score);
+  const w=areas[0];
+  const band=bandFor(w.score);
+  const bandIdx=BANDS.indexOf(band);
+  const readiness = Math.round(areas.reduce((a,x)=>a+x.score,0)/areas.length*10);
+  const g=gaps();
+  const sz=sizes();
+  const seat=SEATS[S.ans.seat.v];
+  const goal=S.ans.goal.v;
+  const goalArea=S.ans.goal.area;
+  const slowPerYear=(S.ans.m4?S.ans.m4.v:4)*4;
+  const dateStr=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  const two = Q.filter(q=>q.type==='score'&&S.ans[q.id]).sort((a,b)=>S.ans[a.id].s-S.ans[b.id].s).slice(0,2);
+
+  /* ---------- verdict ---------- */
+  const v=el('section','verdict');
+  v.innerHTML=`
+    <div class="vtitle">The Board Question Check · prepared for ${esc(S.gate.company)} · ${esc(seat.label.replace('I lead ','').replace('the business or Operations','Business and Operations'))} · ${dateStr}</div>
+    <div class="vword">${esc(band.name)}</div>
+    <div class="vmeaning">${esc(band.mean)}</div>
+    <div class="vscore"><b>${w.score.toFixed(1)}</b><span>of 10 · your weakest of four areas, which is ${esc(w.name)}</span></div>
+    <div class="vexplain">The verdict is set by your weakest area and never by the average, because the organisation answers questions at the pace of the part nobody is looking at. The four bands are below, each with what it means, and your place is marked.</div>
+    <div class="bands">
+      ${BANDS.map((b,i)=>`
+        <div class="band${i===bandIdx?' you':''}">
+          ${i===bandIdx?`<div class="youtag">YOU · ${w.score.toFixed(1)}</div>`:''}
+          <div class="r">${b.min===0?'UNDER 4':(b.max===10?'8 OR ABOVE':b.min+' TO '+b.max)}</div>
+          <div class="n">${b.name}</div>
+          <div class="m">${b.mean}</div>
+        </div>`).join('')}
+    </div>
+    <div class="bandsnote">All four bands, what each one means, and your place marked. The ladder inside Part 1 adds who tends to sit in each band and how far you are from the next rung up.</div>`;
+  R.appendChild(v);
+
+  /* ---------- walkthrough ---------- */
+  const stops=[['Stop 1','The verdict','3 min','p1'],['Stop 2','What it costs','4 min','p2'],['Stop 3','The blind spot','3 min','blindspot'],['Stop 4','Every gap, and its fix','4 min','p4'],['Stop 5','The first 90 days','3 min','p5'],['Stop 6','Where every answer went','3 min','p6']];
+  const wk=el('section','walk');
+  wk.innerHTML=`<h3>Twenty minute walkthrough</h3><p>Short on time, or going through this with somebody else? Six stops, in the order the conversation runs. Nothing is removed, it is a path through it.</p><div class="stops">${stops.map(s=>`<button class="stop" type="button" data-t="${s[3]}"><div class="s">${s[0]}</div><div class="t">${s[1]}</div><div class="m">${s[2]}</div></button>`).join('')}</div>`;
+  wk.querySelectorAll('.stop').forEach(b=>b.onclick=()=>go(document.getElementById(b.dataset.t)));
+  R.appendChild(wk);
+
+  const oneline=el('section','sec');
+  oneline.innerHTML=`<h3 style="font-size:19px;margin-bottom:8px">What this check is, in one line</h3>
+    <p class="intro">ChartHop connects people, financial and business data so HR and Finance work from the same headcount plan. This check scores the four things that decide whether that is true where you work, prices what the current way of working costs you in your own figures, and names the part of ChartHop accountable for closing each gap. It is a free check, not a quote, and it commits you to nothing.</p>`;
+  R.appendChild(oneline);
+
+  R.appendChild(el('div','notice','This is a preview build. Nothing has been sent anywhere and no email has been generated. Use the buttons at the end of the report to keep a copy.'));
+
+  /* ============ PART 1 ============ */
+  const p1=el('section','sec'); p1.id='p1';
+  const painkiller = w.score<=5;
+  p1.innerHTML=`
+    <div class="partno">Part 1</div>
+    <h2>The diagnosis</h2>
+    <p class="intro">Four areas, each scored 1 to 10 from the options you tapped. The verdict follows your weakest area, never the average. Every answer that fed a score is shown as its own row underneath it, so nothing is averaged out of sight. It closes with the one risk your answers point at that you did not raise, and the single thing to do first.</p>
+
+    <div class="blocklabel">Your diagnosis in 15 seconds</div>
+    <div class="fifteen">
+      <ul>
+        <li>Standing still costs an estimated <b>${money(sz.annual)} a year</b> in time alone, worked out from figures you gave us. The arithmetic is printed in Part 2.</li>
+        <li>That comes from an estimated <b>${Math.round(sz.hours).toLocaleString()} hours a year</b> going into pulling, checking and reconciling people data.</li>
+        <li>Your weakest of four areas is <b>${w.name}</b> at <b>${w.score.toFixed(1)} of 10</b>, which puts you in <b>${band.name}</b>: ${band.mean.toLowerCase()}</li>
+        <li>This is a <b>${painkiller?'painkiller':'vitamin'}</b>: ${painkiller?'it is costing you now, not insurance for later':'nothing is failing, so the work strengthens a sound position'}. Both terms are defined below.</li>
+        <li><b>${g.length} gap${g.length===1?'':'s'} found</b>, each one named next to the work that closes it in Part 3.</li>
+        <li>Everything below is filtered through your stated goal: <b>${esc(goal)}</b></li>
+      </ul>
+    </div>
+
+    <div class="blocklabel">The numbers behind that verdict, one line each</div>
+    <div class="tiles">
+      <div class="tile"><div class="lab">Cost of standing still</div><div class="val">${money(sz.annual)}</div><div class="sub">A year, from your own figures. The sum is printed in Part 2.</div></div>
+      <div class="tile"><div class="lab">Answer readiness</div><div class="val">${readiness}%</div><div class="sub">The average of your four area scores. Above 70% is strong. The verdict above uses the weakest, not this.</div></div>
+      <div class="tile"><div class="lab">Weakest area</div><div class="val">${w.score.toFixed(1)} / 10</div><div class="sub">${w.name}. It sets the band and the order of work.</div></div>
+      <div class="tile"><div class="lab">Gaps found</div><div class="val">${g.length}</div><div class="sub">Tapped answers scoring under 6.5. Every one is named and fixed in Part 3.</div></div>
+      <div class="tile"><div class="lab">People this touches</div><div class="val">${sz.p}</div><div class="sub">Every money figure in Part 2 is built on this and their hourly cost.</div></div>
+      <div class="tile"><div class="lab">Slow questions a year</div><div class="val">${slowPerYear}</div><div class="sub">Leader or board questions taking over a day. Counted, and deliberately not converted into money. Part 2 says why.</div></div>
+    </div>
+
+    <div class="blocklabel">Where you sit: the scale, and your place on it</div>
+    <p class="intro">The strip at the top says what each band means. This says who tends to sit in each one, and how far you are from the next rung up. A 10 does not exist. The gap to 10 is the gap the plan in Part 4 closes.</p>
+    <div class="ladder">
+      ${BANDS.slice().reverse().map(b=>{
+        const isYou = b===band;
+        const isNext = BANDS.indexOf(b)===bandIdx+1;
+        return `<div class="rung${isYou?' you':''}${isNext?' next':''}">
+          <div class="rt"><span class="rr">${b.min===0?'UNDER 4':(b.max===10?'8 OR ABOVE':b.min+' TO '+b.max)}</span><span class="rn">${b.name}</span>${isYou?'<span class="youtag">YOU ARE HERE · '+w.score.toFixed(1)+'</span>':''}</div>
+          <div class="rd">${b.who}</div>
+          ${isNext?`<div class="nx">The next rung up. You are ${(b.min-w.score).toFixed(1)} points on ${w.name} from here.</div>`:''}
+        </div>`;
+      }).join('')}
+    </div>
+
+    <div class="blocklabel">Four areas, each scored from your answers</div>
+    <p class="intro">Each area runs 1 to 10 and states what a 1 and a 10 look like, so the number has something to mean. The shaded band on each bar marks 4 to 7, where most answers land. Under each area is the part of ChartHop that owns it, which is what Part 3 uses.</p>
+    <div id="areaList"></div>
+
+    <div class="blocklabel">Painkiller or vitamin</div>
+    <div class="box">
+      <ul>
+        <li><b>Painkiller:</b> an active weakness spending money or time every month. Fixing it removes a cost you are already paying.</li>
+        <li><b>Vitamin:</b> nothing is failing. The work strengthens a sound position. Insurance for later.</li>
+      </ul>
+      <div class="rule">The rule, printed: a weakest area of 5 or below is a painkiller, above 5 is a vitamin.</div>
+      <p style="margin:0"><b>Yours:</b> ${w.name} sits at ${w.score.toFixed(1)}, so this is a ${painkiller?'painkiller, and the cost in Part 2 is being spent now rather than someday':'vitamin, and the cost in Part 2 is real but manageable rather than urgent'}.</p>
+    </div>
+
+    <div class="blocklabel" id="blindspot">The blind spot · the one thing you are not seeing</div>
+    <p class="intro">One risk your answers point at that you did not raise yourself. It is computed by crossing your two lowest scoring answers, so it is the combination rather than either answer on its own.</p>
+    <div class="box">
+      <ul>
+        <li><b>Answer one.</b> We asked “${esc(two[0].q)}” and you answered “${esc(S.ans[two[0].id].t)}”, which scored ${S.ans[two[0].id].s.toFixed(1)}. That is the lowest thing you told us, and it is what creates the exposure.</li>
+        <li><b>Answer two.</b> We asked “${esc(two[1].q)}” and you answered “${esc(S.ans[two[1].id].t)}”, which scored ${S.ans[two[1].id].s.toFixed(1)}. That is what removes the safety net that would normally catch the first one.</li>
+        <li><b>They meet.</b> The moment ${AREAS[two[0].area].name} is tested for real, ${AREAS[two[1].area].name} is not in a state to absorb what it finds.</li>
+        <li><b>And the part almost nobody checks:</b> this work does not spread evenly. It lands on whoever is best at getting the number out, which is usually one person, which is why the person who should be advising leadership is the person rebuilding the same view every month.</li>
+      </ul>
+      <div class="rule">Both of those answers appear again in Part 3 as gaps with the work that closes them. This block is here because the combination is the thing to fix first, and neither gap card can say that on its own.</div>
+    </div>
+
+    <div class="firstmove">
+      <div class="k">YOUR FIRST MOVE · START HERE</div>
+      <h4>${AREAS[firstMoveArea()].move}</h4>
+      <p>${AREAS[firstMoveArea()].moveWhy}</p>
+      ${firstMoveArea()!==w.id?`<p><b>Note that this is not your weakest area.</b> The plan in Part 4 runs from the area holding your worst single answer, with one stated exception: the goal you picked promotes the area that serves it to the front. That happened here, so ${w.name} becomes phase 2 instead of phase 1.</p>`:''}
+      <p><b>Because of the seat you are in:</b> ${seat.line}</p>
+    </div>
+
+    <div class="handoff">That is the diagnosis. Next: what standing still costs.</div>`;
+  R.appendChild(p1);
+  renderAreas(p1.querySelector('#areaList'), areas, w);
+
+  /* ============ PART 2 ============ */
+  const p2=el('section','sec'); p2.id='p2';
+  p2.innerHTML=`
+    <div class="partno">Part 2</div>
+    <h2>The cost</h2>
+    <p class="intro">What the current way of working costs over a year while nothing changes. Every figure is computed from numbers you gave us. Nothing here is invented, and no ChartHop price appears anywhere in this report.</p>
+
+    <div class="blocklabel">The number, and exactly where it came from</div>
+    <div class="working">
+      <ul>
+        <li>We asked <i>how many people across HR, Finance and Operations touch people data in a normal month</i> · you answered <b>“${esc(S.ans.m1.t)}”</b> · read as <b>${S.ans.m1.v} people</b></li>
+        <li>We asked <i>how many hours a week each of them spends on that</i> · you answered <b>“${esc(S.ans.m2.t)}”</b> · read as <b>${S.ans.m2.v} hours a week each</b></li>
+        <li>We asked <i>roughly what an hour of that person’s time costs, all in</i> · you answered <b>“${esc(S.ans.m3.t)}”</b> · read as <b>${money(S.ans.m3.v)} an hour</b></li>
+      </ul>
+      <div class="sum" id="sumLine"></div>
+      <p style="font-size:13.5px;color:var(--muted);margin:10px 0 0">Each band is read at its midpoint rather than as a range, which is why there is one number here instead of a spread. Where your own figure is sharper than the band, move the sliders below and everything in this report follows them.</p>
+    </div>
+
+    <div class="tiles" id="costTiles"></div>
+
+    <div class="blocklabel">Your figures, adjustable</div>
+    <p class="intro">These three are yours, not ours. Bands are blunt, so if you know a sharper number, set it here. Every figure and chart in this report updates as you move them.</p>
+    <div class="sliders">
+      <div class="sl"><div class="lab">People this touches</div><div class="from">From your answer: “${esc(S.ans.m1.t)}”</div><output id="oP"></output><input type="range" id="rP" min="1" max="60" step="1"></div>
+      <div class="sl"><div class="lab">Hours a week each</div><div class="from">From your answer: “${esc(S.ans.m2.t)}”</div><output id="oH"></output><input type="range" id="rH" min="0.5" max="20" step="0.5"></div>
+      <div class="sl"><div class="lab">Cost of an hour, all in</div><div class="from">In ${CUR[S.cur].name}s. Changing the currency earlier changed the symbol, never the amount.</div><output id="oR"></output><input type="range" id="rR" min="20" max="200" step="5"></div>
+    </div>
+    <div class="resetline" id="costResetLine"></div>
+
+    <div class="blocklabel">The other number, deliberately not in money</div>
+    <div class="box">
+      <p>You told us: <b>“${esc(S.ans.m4.t)}”</b> slow questions a quarter, read as <b>${slowPerYear} a year</b> where a leader or the board asks something that takes more than a day to answer.</p>
+      <p>That is a count, not a cost. Turning it into money would need what each of those decisions was worth, how much the delay changed the outcome, and what a headcount call made on the wrong number costs you. You gave us none of the three, and we are not going to invent them to make a number look bigger.</p>
+      <p style="margin:0">Bring those figures to a working session and they go in.</p>
+    </div>
+
+    <div class="blocklabel">What is deliberately not in these numbers</div>
+    <div class="box">
+      <p style="font-size:14px;color:var(--muted)">Only the thing you priced yourself is counted. All of these are real, and none of them are in the figure above, because you did not price them and we will not invent them for you.</p>
+      <ul>
+        <li>the decisions made before the number arrived</li>
+        <li>the roles held open while a plan was rebuilt</li>
+        <li>the pay exceptions nobody found until review time</li>
+        <li>what a control weakness costs in an audit or a diligence process</li>
+        <li>the senior time spent in meetings about which number is right</li>
+      </ul>
+    </div>
+
+    <div class="handoff">That is the cost. Part 3 takes every gap behind it and names the work that closes each one.</div>`;
+  R.appendChild(p2);
+  wireCost();
+
+  /* ============ PART 4 ============ */
+  const usedMods = [...new Set(g.map(x=>x.q.owner).concat(areas.map(a=>a.module.split(' · ')).flat()))];
+  const p4=el('section','sec'); p4.id='p4';
+  p4.innerHTML=`
+    <div class="partno">Part 3</div>
+    <h2>The fix map</h2>
+    <p class="intro">Every gap matched to the part of ChartHop accountable for closing it, in the same format for each, then the order to work in. No packages and no price list. This section exists so every gap has a named owner, and the shape of anything beyond that stays a conversation.</p>
+
+    <div class="blocklabel">The parts of ChartHop doing the work</div>
+    <p class="intro">Every fix below names one of these, so accountability is never vague. Nothing here carries a price.</p>
+    <div class="mods">${usedMods.map(m=>`<div class="mod"><div class="n">${m}</div><div class="d">${MODULES[m]||''}</div></div>`).join('')}</div>
+
+    <div class="blocklabel">Every gap, in your words, next to the work that closes it · ${g.length} found</div>
+    <div class="box" style="margin-bottom:16px">
+      <p style="margin:0;font-size:14px"><b>What counts as a gap, and how these are ordered.</b> Every tapped answer that came in under 6.5 of 10 is a gap. Under 4 is High severity, 4 to 6.5 is Medium, and they run worst first. The unit here is one answer, not one area: Part 1 scores areas, this part works gap by gap. Every gap gets the same card, because if it was worth flagging it is worth naming the fix and the owner. It is a directional list to prioritise a conversation, not a substitute for somebody spending a day with your team.</p>
+    </div>
+    <div id="gapList"></div>
+    <div class="handoff">That is every gap, each with a named owner. Part 4 puts them in order, against your own figures.</div>`;
+  R.appendChild(p4);
+  renderGaps(p4.querySelector('#gapList'), g);
+
+  /* ============ PART 5 ============ */
+  const order = planOrder(goalArea);
+  const phaseNames=[['PROVE IT','Weeks 1 to 4'],['CONNECT IT','Weeks 5 to 9'],['COMPOUND','Weeks 10 to 13']];
+  const p5=el('section','sec'); p5.id='p5';
+  p5.innerHTML=`
+    <div class="partno">Part 4</div>
+    <h2>The plan</h2>
+    <p class="intro">One move first, then ninety days sequenced. Every figure on this page is your own number from Part 2 with a stated planning assumption applied to it.</p>
+
+    <div class="rule"><b>How the order was set, in one line.</b> Worst single answer first, then the next worst, with one stated exception: the goal you picked promotes the area that serves it to the front, because a plan that does not serve your own stated goal is the wrong plan however well it scores. Applied to you: your goal is “${esc(goal)}”, so <b>${AREAS[goalArea].name}</b> went to the front. ${goalArea!==naturalFirst().id?`Without that, phase one would have been ${naturalFirst().name}, which holds your worst single answer at ${naturalFirst().worst.toFixed(1)}.`:'That is also the area holding your worst single answer, so nothing was reordered.'} All four areas are in the list below, in that order, and the fourth is named rather than dropped.</div>
+
+    <div class="blocklabel">Your twelve month goal, in your words</div>
+    <div class="box"><p style="font-size:18px;font-family:var(--disp);margin:0 0 6px">“${esc(goal)}”</p>
+    ${S.typed.goal?`<p style="margin:0 0 6px;font-style:italic">You also typed: “${esc(S.typed.goal)}”</p>`:''}
+    <p style="margin:0;font-size:14px;color:var(--muted)">If a step below does not serve this, it did not make the plan.</p></div>
+
+    <div class="blocklabel">Today, and day 90</div>
+    <div class="states">
+      <div class="state today"><div class="sh">Today · current state</div>
+        <ul>${gaps().slice(0,3).map(x=>`<li><b>${esc(x.q.q)}</b><br>${esc(x.a.t)}</li>`).join('')}</ul>
+        <div class="one" id="todayOne"></div>
+      </div>
+      <div class="state day90"><div class="sh">Day 90 · future state</div>
+        <ul>
+          <li>${order[0].move}, delivered as one contained piece of work with a measured before and after against the Part 2 figures</li>
+          <li>${order[1].move} underway, owned by a named person rather than waiting on a hire</li>
+          <li>One agreed set of people numbers, so nobody is arguing about which version is right</li>
+          <li>The next move chosen from the evidence in this report, not from whatever went wrong that week</li>
+        </ul>
+        <div class="one">In one sentence: by day 90 the case argues itself, because the measured fix and the second move already exist.</div>
+      </div>
+    </div>
+
+    <div class="blocklabel">Your first 90 days, in three phases</div>
+    <div id="phases"></div>
+
+    <div class="blocklabel">The trajectory: what standing still costs at each milestone</div>
+    <div class="chartbox">
+      <div id="chart"></div>
+      <p style="font-size:13.5px;color:var(--muted);margin-top:12px" id="chartRead"></p>
+      <p style="font-size:13.5px;color:var(--muted);margin:0"><b>What drives this line.</b> The three phases directly above, in the same order. Each drop is a phase landing. The percentages are stated planning assumptions, conservative and cumulative. They are not ChartHop claims and they are not measured results. They exist so the line can be drawn, and they are replaced by real milestones in a live engagement. The starting figure is yours.</p>
+    </div>
+
+    <div class="blocklabel">The three assumptions we supplied, and only these</div>
+    <p class="intro">These three are ours, not yours. They are the only assumptions in this report we supplied. Move them and see what changes. If you think they are optimistic, drag them down and read the plan again on your own numbers.</p>
+    <div class="sliders">
+      <div class="sl"><div class="lab">Cost avoided by day 30</div><div class="from">Phase one only, cumulative</div><output id="oA1"></output><input type="range" id="rA1" min="0" max="60" step="1"></div>
+      <div class="sl"><div class="lab">Cost avoided by day 60</div><div class="from">Phases one and two, cumulative</div><output id="oA2"></output><input type="range" id="rA2" min="0" max="80" step="1"></div>
+      <div class="sl"><div class="lab">Cost avoided by day 90</div><div class="from">All three phases, cumulative</div><output id="oA3"></output><input type="range" id="rA3" min="0" max="95" step="1"></div>
+    </div>
+    <div class="resetline" id="assumeLine"></div>
+
+    <div class="blocklabel">Start small, stack wins</div>
+    <div class="box">
+      <h4>A two week version of phase one</h4>
+      <p style="margin:0">The smallest version of phase one, which is: ${order[0].move.toLowerCase()}. One team, two weeks, and two things measured against Part 2: the hours a week going into pulling and reconciling people data, and whether the first move changed them. Nothing rolled out and nothing committed. Small enough to say yes to this month, real enough to change what next quarter looks like.</p>
+    </div>
+
+    <div class="blocklabel">Why now</div>
+    <div class="box"><ul>
+      <li>Nothing in this plan needs a team you have not met or a system you have not bought. Phase one starts with work your people already do.</li>
+      <li>The order was built to isolate exactly one place to start, so the first ninety days do not need a steering committee.</li>
+      <li>You told us what is coming: <b>${esc(S.ans.change.t)}</b>. Every one of these gaps gets more expensive under that, not less.</li>
+      <li id="whyNowMoney"></li>
+    </ul></div>
+
+    <div class="blocklabel">The return</div>
+    <div class="box"><ul>
+      <li id="retMoney"></li>
+      <li>The ${slowPerYear} slow questions a year you counted, addressed rather than absorbed.</li>
+      <li>An organisation that can answer a people question without depending on one person's memory of where the file is.</li>
+    </ul>
+    <p style="margin:10px 0 0;font-size:13.5px;color:var(--muted)">Estimates, from your own figures, never invented.</p></div>
+
+    <div class="handoff">If the plan looks right, check the workings. Part 5 shows them.</div>`;
+  R.appendChild(p5);
+  renderPhases(p5.querySelector('#phases'), order, phaseNames);
+  wireAssumptions();
+
+  /* ============ PART 6 ============ */
+  const p6=el('section','sec'); p6.id='p6';
+  p6.innerHTML=`<div class="partno">Part 5</div><h2>The receipts</h2>
+    <p class="intro">Every answer changed something in this report. Here is the trace, so you can check the working. If this was forwarded to you: it came from a four minute check answered by a colleague, and everything above traces back to what is on this page. Typed answers are quoted word for word, shape what the report says, and never change a score.</p>
+    <div id="rcpts"></div>
+    <p class="handoff">Nothing you told us was decorative. If an answer is not listed above, it was not asked.</p>`;
+  R.appendChild(p6);
+  renderReceipts(p6.querySelector('#rcpts'));
+
+  /* ============ APPENDIX ============ */
+  const pa=el('section','sec'); pa.id='pa';
+  pa.innerHTML=`<div class="partno">Appendix</div><h2>How to read this report</h2>
+    <p class="intro">This glossary travels with the report, because reports get forwarded to people who never saw the questions.</p>
+    ${[
+      ['The Board Question Check','A free check on how long it takes you to answer the questions leadership and the board actually ask. Four areas scored from your own answers, priced in your own figures, with every gap named next to the part of ChartHop that closes it.'],
+      ['The five parts','Part 1 diagnoses, ending with the blind spot and your first move. Part 2 prices it. Part 3 goes answer by answer and maps every gap to the work that closes it. Part 4 sequences the plan. Part 5 shows the working.'],
+      ['The verdict bands','Four, in order: '+BANDS.map(b=>b.name+' ('+(b.min===0?'under 4':(b.max===10?'8 or above':b.min+' to '+b.max))+')').join(', ')+'. What each one means is printed on the strip in Part 1, and who tends to sit in each one is on the ladder underneath it. Your band is computed from your weakest area, never averaged up.'],
+      ['The four areas','One set of numbers, Speed to answer, Pay decisions, Control and trust. Each is scored 1 to 10 from tapped answers, with anchors stating what a 1 and a 10 look like, and every feeding answer shown as its own scored row.'],
+      ['Answer readiness','The average of your four area scores, expressed as a percentage. It answers how much of the picture is in place overall. The verdict deliberately does not use it, because an average hides the weak part.'],
+      ['Painkiller or vitamin','Whether this is costing you now or is insurance for later. The rule is printed in Part 1: a weakest area of 5 or below is a painkiller.'],
+      ['The blind spot','The one risk your answers point at that you did not name yourself, computed by crossing your two lowest scoring answers.'],
+      ['A gap','Any tapped answer under 6.5 of 10. Under 4 is High severity, 4 to 6.5 is Medium. Gaps appear once, in Part 3, each next to the work that closes it.'],
+      ['Money figures','Computed only from figures you supplied, with the arithmetic printed where they appear. Bands are read at their midpoint, and the sliders let you replace them with sharper numbers. This report never invents money and carries no ChartHop prices anywhere.'],
+      ['The order of work','Set by a printed rule rather than a hidden score: the area holding your worst single answer goes first, then the next worst, with one stated exception. The goal you picked promotes the area that serves it to the front. All four areas appear in the plan, and the fourth is named rather than dropped.'],
+      ['The trajectory percentages','Conservative, cumulative planning assumptions for how much of the Part 2 figure each phase moves. Ours, not yours, adjustable, and stated wherever they are used.'],
+      ['The working year','46 working weeks, used in every annual figure so you can check the sum.'],
+      ['The named parts of ChartHop','HRIS, Integrations, Headcount Planning, Ask ChartHop AI, Compensation Reviews, Analytics and access controls. Each is defined in Part 3 where it first appears as an owner of a fix.']
+    ].map(x=>`<div class="gl"><div class="t">${x[0]}</div><div class="d">${x[1]}</div></div>`).join('')}`;
+  R.appendChild(pa);
+
+  /* ============ CLOSING ============ */
+  const cl=el('section','closing');
+  cl.innerHTML=`<h3 id="closeLine"></h3>
+    <p>The next step is a working session with ChartHop, not a sales call. The way people questions get answered today on one side of the table, and the version where this has already happened on the other: ${order[0].move.toLowerCase()}. Bring whoever actually pulls the numbers, not only the person who presents them. Bring this report.</p>
+    <div class="acts">
+      <button class="main" type="button" id="bkBtn">Book the working session ›</button>
+      <button type="button" id="dlBtn">Download this report</button>
+      <button type="button" id="prBtn">Print it</button>
+      <button type="button" id="emBtn">Email me this report</button>
+      <button type="button" id="waBtn">Send on WhatsApp</button>
+      <button type="button" id="rsBtn">Start again</button>
+    </div>
+    <div class="footnote">Honest by design, even where it costs the sale. Every money figure is computed from numbers you supplied. Scores come only from tapped answers. Typed answers are quoted and never scored. Assumptions we supplied are labelled as ours and left adjustable. No ChartHop price appears anywhere in this report.<br><br>This is a preview build. Download saves a real copy of this page, email opens a draft in your mail app, and WhatsApp opens a real share. In the live version the report also emails itself when you unlock it and posts the lead to the ChartHop team.</div>`;
+  R.appendChild(cl);
+  R.appendChild(el('div','repfoot',`ChartHop · The Board Question Check · prepared ${dateStr} for ${esc(S.gate.first)} ${esc(S.gate.last)} at ${esc(S.gate.company)}`));
+
+  $('#bkBtn').onclick=()=>window.open('https://www.charthop.com/','_blank','noopener');
+  $('#prBtn').onclick=()=>window.print();
+  $('#dlBtn').onclick=downloadReport;
+  $('#emBtn').onclick=()=>{
+    const s=sizes();
+    const body=`My ChartHop Board Question Check\n\nVerdict: ${band.name}\nWeakest area: ${w.name} at ${w.score.toFixed(1)} of 10\nCost of standing still: ${money(s.annual)} a year\nFirst move: ${order[0].move}\n\nFull report attached or reopened from the link you were sent.`;
+    window.location.href=`mailto:${encodeURIComponent(S.gate.email)}?subject=${encodeURIComponent('My ChartHop Board Question Check')}&body=${encodeURIComponent(body)}`;
+  };
+  $('#waBtn').onclick=()=>{
+    const s=sizes();
+    window.open('https://wa.me/?text='+encodeURIComponent(`ChartHop Board Question Check: ${band.name}. Weakest area ${w.name} at ${w.score.toFixed(1)}/10. Standing still costs about ${money(s.annual)} a year.`),'_blank','noopener');
+  };
+  $('#rsBtn').onclick=()=>{ if(confirm('Clear your answers and go back to the start?')) location.reload(); };
+
+  refreshMoney();
+}
+
+/* ---------- first move area ---------- */
+function firstMoveArea(){
+  const g=gaps();
+  const worstArea = g.length? g[0].areaId : weakest().id;
+  return S.ans.goal.area || worstArea;
+}
+
+/* ---------- area cards ---------- */
+function renderAreas(node, areas, w){
+  node.innerHTML='';
+  allAreasInOrder().forEach(a=>{
+    const tag = a.id===w.id ? '<span class="tag weak">Weakest</span>' :
+      (a.score>=7?'<span class="tag strong">Strongest</span>':'<span class="tag mid">Middle</span>');
+    const card=el('div','area');
+    card.innerHTML=`
+      <div class="area-h"><span class="nm">${a.name}</span>${tag}<span class="sc">${a.score.toFixed(1)} of 10</span></div>
+      <div class="def">${a.def}</div>
+      <div class="anchors"><div>${a.one}</div><div>${a.ten}</div></div>
+      <div class="bar"><span class="shade"></span><i style="width:${a.score*10}%"></i></div>
+      ${scoredFor(a.id).map(q=>{
+        const an=S.ans[q.id];
+        return `<div class="arow"><div><div class="q">${esc(q.q)}</div><div class="a">“${esc(an.t)}”</div>${S.typed[q.id]?`<div class="q" style="margin-top:4px"><b>Your own words:</b> “${esc(S.typed[q.id])}” · quoted, never scored</div>`:''}</div><div class="s">${an.s.toFixed(1)}</div></div>`;
+      }).join('')}
+      <div class="moduleline">Owned by ${a.module}</div>`;
+    node.appendChild(card);
+  });
+}
+function allAreasInOrder(){ return Object.keys(AREAS).map(id=>({id,...AREAS[id],score:areaScore(id)})); }
+
+/* ---------- gaps ---------- */
+function renderGaps(node, g){
+  node.innerHTML='';
+  g.forEach((x,i)=>{
+    const sev = x.score<4 ? ['hi','High','High, because it came in under 4. Anything under 6.5 is a gap.'] : ['md','Medium','Medium, because it came in between 4 and 6.5. Anything under 6.5 is a gap.'];
+    const c=el('div','gap');
+    c.innerHTML=`
+      <div class="gap-h"><span class="idx">GAP ${i+1} OF ${g.length}</span><span class="ar">${x.area.name}</span><span class="pill ${sev[0]}">${sev[1]} severity</span><span class="setby">this answer scored ${x.score.toFixed(1)}</span></div>
+      <div class="gap-b">
+        <div class="gap-c">
+          <div class="ch">What you told us</div>
+          <div class="kv"><div class="k">Your answer</div><div class="v quote">“${esc(x.a.t)}”</div></div>
+          <div class="kv"><div class="k">In answer to</div><div class="v">${esc(x.q.q)}</div></div>
+          <div class="kv"><div class="k">Flagged in</div><div class="v">${x.area.name}, Part 1, scoring ${x.area.score?'':''}${areaScore(x.areaId).toFixed(1)} of 10</div></div>
+          <div class="kv"><div class="k">Severity, and why</div><div class="v">${sev[2]}</div></div>
+          <div class="kv"><div class="k">Why it hurts</div><div class="v">${x.q.hurts}</div></div>
+          ${S.typed[x.q.id]?`<div class="kv"><div class="k">Your own words</div><div class="v quote">“${esc(S.typed[x.q.id])}”</div></div>`:''}
+        </div>
+        <div class="gap-c">
+          <div class="ch">The fix, and who owns it</div>
+          <div class="kv"><div class="k">The work</div><div class="v">${x.q.fix}</div></div>
+          <div class="kv"><div class="k">Owned by</div><div class="v"><b>${x.q.owner}</b></div></div>
+          <div class="kv"><div class="k">Why it closes this</div><div class="v">${x.q.ownerWhy}</div></div>
+          <div class="kv"><div class="k">What good looks like</div><div class="v">${x.q.good}</div></div>
+        </div>
+      </div>`;
+    node.appendChild(c);
+  });
+  if(!g.length) node.innerHTML='<div class="box"><p style="margin:0">No tapped answer came in under 6.5, so there are no gaps to name. That is unusual, and it means the conversation to have is about what you do with the capacity rather than how to build it.</p></div>';
+}
+
+/* ---------- plan order ----------
+   One printed rule: worst single answer first, then the next worst,
+   with the goal area promoted to the front. No hidden weighting. */
+function worstAnswer(areaId){
+  const qs=scoredFor(areaId).filter(q=>S.ans[q.id]);
+  return qs.length ? Math.min(...qs.map(q=>S.ans[q.id].s)) : 10;
+}
+function naturalFirst(){
+  return allAreasInOrder()
+    .map(a=>({...a, worst:worstAnswer(a.id)}))
+    .sort((x,y)=> x.worst - y.worst || x.score - y.score)[0];
+}
+function planOrder(goalArea){
+  const list = allAreasInOrder()
+    .map(a=>({...a, worst:worstAnswer(a.id)}))
+    .sort((x,y)=> x.worst - y.worst || x.score - y.score);
+  const i = list.findIndex(a=>a.id===goalArea);
+  if(i>0) list.unshift(list.splice(i,1)[0]);
+  return list;
+}
+
+/* ---------- phases ---------- */
+function renderPhases(node, order, names){
+  node.innerHTML='';
+  order.forEach((a,i)=>{
+    const later = i>2;
+    const c=el('div','phase'+(later?' later':''));
+    c.innerHTML=`<div class="ph">${later?'FOLLOWS THE 90 DAYS':names[i][0]+' · '+names[i][1]} · ${a.name.toUpperCase()}</div>
+      <h4>${a.move}</h4>
+      <div class="by">Delivered by ${a.module}</div>
+      <p>${a.moveWhy}</p>
+      ${later?`<p style="margin:0"><b>Why it is fourth.</b> It is not dropped, it is next. Its worst single answer came in at ${a.worst.toFixed(1)}, which is higher than the three above it, and starting four things at once is how none of them finish.</p>`
+        :`<div class="rec" data-phase="${i}"></div>`}`;
+    node.appendChild(c);
+  });
+}
+
+/* ---------- money wiring ---------- */
+function wireCost(){
+  const sz=sizes();
+  const rP=$('#rP'), rH=$('#rH'), rR=$('#rR');
+  rP.value=sz.p; rH.value=sz.h; rR.value=sz.r;
+  [rP,rH,rR].forEach(r=>r.addEventListener('input',()=>{
+    S.people=+rP.value; S.hours=+rH.value; S.rate=+rR.value; refreshMoney();
+  }));
+  $('#costResetLine').innerHTML='';
+}
+function wireAssumptions(){
+  const a=[$('#rA1'),$('#rA2'),$('#rA3')];
+  a.forEach((r,i)=>{ r.value=S.assume[i]; r.addEventListener('input',()=>{ S.assume[i]=+r.value; refreshMoney(); }); });
+}
+
+function refreshMoney(){
+  const sz=sizes();
+  const areas=allAreas().sort((x,y)=>x.score-y.score);
+  const w=areas[0];
+  const band=bandFor(w.score);
+
+  const sum=$('#sumLine');
+  if(sum) sum.textContent=`The sum: ${sz.p} people × ${sz.h} hours × ${WEEKS} working weeks × ${money(sz.r)} = ${money(sz.annual)} a year`;
+
+  const tiles=$('#costTiles');
+  if(tiles) tiles.innerHTML=`
+    <div class="tile"><div class="lab">A year</div><div class="val">${money(sz.annual)}</div><div class="sub">Time your team spends today pulling, checking and reconciling people data.</div></div>
+    <div class="tile"><div class="lab">Every month it continues</div><div class="val">${money(sz.monthly)}</div><div class="sub">Each month nothing changes spends this again.</div></div>
+    <div class="tile"><div class="lab">Per person, per year</div><div class="val">${money(sz.perPerson)}</div><div class="sub">The annual figure divided by your ${sz.p} people.</div></div>
+    <div class="tile"><div class="lab">Hours a year going into it</div><div class="val">${Math.round(sz.hours).toLocaleString()}</div><div class="sub">The same inputs, counted in hours instead of money.</div></div>`;
+
+  if($('#oP')){ $('#oP').textContent=sz.p+' people'; $('#oH').textContent=sz.h+' hrs'; $('#oR').textContent=money(sz.r); }
+  const crl=$('#costResetLine');
+  if(crl) crl.innerHTML=`On these settings, standing still costs <b>${money(sz.annual)}</b> a year, or <b>${money(sz.monthly)}</b> a month. ${(S.people||S.hours||S.rate)?'You have moved these off the bands you tapped. ':'These are exactly the figures you tapped. '}<button type="button" id="rstCost">Reset to my answers</button>`;
+  const rc=$('#rstCost'); if(rc) rc.onclick=()=>{ S.people=S.hours=S.rate=null; const sz2=sizes(); $('#rP').value=sz2.p; $('#rH').value=sz2.h; $('#rR').value=sz2.r; refreshMoney(); };
+
+  if($('#oA1')){
+    $('#oA1').textContent=S.assume[0]+'%'; $('#oA2').textContent=S.assume[1]+'%'; $('#oA3').textContent=S.assume[2]+'%';
+    $('#assumeLine').innerHTML=`On these settings, <b>${money(sz.annual*S.assume[0]/100)}</b> is avoided by day 30 and <b>${money(sz.annual*S.assume[2]/100)}</b> by day 90, worth ${money(sz.annual*S.assume[2]/100)} a year for as long as the day 90 position holds. These are our default assumptions. <button type="button" id="rstA">Reset to defaults</button>`;
+    const ra=$('#rstA'); if(ra) ra.onclick=()=>{ S.assume=[15,35,55]; ['rA1','rA2','rA3'].forEach((id,i)=>{const e=document.getElementById(id); if(e)e.value=S.assume[i];}); refreshMoney(); };
+  }
+
+  document.querySelectorAll('.rec').forEach(node=>{
+    const i=+node.dataset.phase;
+    node.innerHTML=`Cumulative cost avoided by the end of this phase: about <b>${S.assume[i]}%</b> of your Part 2 figure, roughly <b>${money(sz.annual*S.assume[i]/100)}</b>. An estimate, from your own figures, under the stated assumption below the chart.`;
+  });
+
+  const t1=$('#todayOne');
+  if(t1) t1.textContent=`In one sentence: ${S.gate.company} is running a real organisation, and it leans on ${w.name} at ${w.score.toFixed(1)} of 10, which costs ${money(sz.monthly)} a month whether or not anyone measures it.`;
+  const wn=$('#whyNowMoney'); if(wn) wn.innerHTML=`Every month nothing changes spends <b>${money(sz.monthly)}</b> again.`;
+  const rm=$('#retMoney'); if(rm) rm.innerHTML=`The <b>${money(sz.annual)}</b> you priced yourself in Part 2, avoided month by month as the phases land.`;
+  const cl=$('#closeLine'); if(cl) cl.textContent=`Every month this waits spends ${money(sz.monthly)} again.`;
+
+  drawChart(sz.annual);
+}
+
+/* ---------- chart ---------- */
+function drawChart(annual){
+  const host=$('#chart'); if(!host) return;
+  const pts=[
+    {l:'TODAY', v:annual},
+    {l:'DAY 30', v:annual*(1-S.assume[0]/100)},
+    {l:'DAY 60', v:annual*(1-S.assume[1]/100)},
+    {l:'DAY 90', v:annual*(1-S.assume[2]/100)}
+  ];
+  const W=680,H=250,pad={l:64,r:18,t:22,b:38};
+  const max=annual*1.12 || 1;
+  const x=i=>pad.l+(i*(W-pad.l-pad.r)/(pts.length-1));
+  const y=v=>pad.t+(1-v/max)*(H-pad.t-pad.b);
+  const ticks=[0,.25,.5,.75,1].map(f=>f*max);
+  host.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cost of standing still falling as each phase lands">
+    ${ticks.map(t=>`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(t)}" y2="${y(t)}" stroke="#E2DFEC"/><text x="${pad.l-10}" y="${y(t)+4}" text-anchor="end" font-size="11" fill="#8B86A0" font-family="Inter">${CUR[S.cur].sym}${Math.round(t/1000)}k</text>`).join('')}
+    <polyline fill="none" stroke="#6E2BF2" stroke-width="3" points="${pts.map((p,i)=>x(i)+','+y(p.v)).join(' ')}"/>
+    <polygon fill="rgba(110,43,242,.10)" points="${pts.map((p,i)=>x(i)+','+y(p.v)).join(' ')} ${x(pts.length-1)},${y(0)} ${x(0)},${y(0)}"/>
+    ${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="5.5" fill="#fff" stroke="#6E2BF2" stroke-width="3"/>
+      <text x="${x(i)}" y="${y(p.v)-14}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0D0D14" font-family="Poppins">${CUR[S.cur].sym}${Math.round(p.v).toLocaleString()}</text>
+      <text x="${x(i)}" y="${H-14}" text-anchor="middle" font-size="11" fill="#8B86A0" font-family="Inter" letter-spacing="1">${p.l}</text>`).join('')}
+  </svg>`;
+  const cr=$('#chartRead');
+  if(cr) cr.innerHTML=`<b>How to read it.</b> The line starts at your Part 2 figure of ${money(annual)} and falls as each phase lands. Worked in your own numbers: day 90 = ${money(annual)} × (1 − ${S.assume[2]}%) = ${money(annual*(1-S.assume[2]/100))} still exposed. Each dot is a milestone and lower is better.`;
+}
+
+/* ---------- receipts ---------- */
+function renderReceipts(node){
+  node.innerHTML='';
+  const routes={
+    seat:'Set the seat the report is written for. It changes the language, not the scoring.',
+    size:'Sets the language and examples used throughout. It changes the language, not the scores.',
+    change:'Quoted in Why now in Part 4, and used to say what gets more expensive if nothing moves.',
+    m1:'One of the figures behind every money number in Part 2 and the trajectory in Part 4.',
+    m2:'One of the figures behind every money number in Part 2 and the trajectory in Part 4.',
+    m3:'One of the figures behind every money number in Part 2 and the trajectory in Part 4.',
+    m4:'Counted in Part 1 and Part 2, and deliberately never converted into money.',
+    goal:'Quoted at the top of Part 4, and it sets the one stated exception in the order of work.'
+  };
+  Q.forEach(q=>{
+    const a=S.ans[q.id]; if(!a) return;
+    let route;
+    if(q.type==='score'){
+      const gap = a.s<6.5;
+      route = `Scored ${AREAS[q.area].name} at ${a.s.toFixed(1)}, shown as its own row in Part 1, ${gap?'and carried into Part 3 as a gap card with its fix.':'and it is not a gap, because it came in at or above 6.5.'}`;
+    } else route = routes[q.id]||'';
+    const r=el('div','rcpt');
+    r.innerHTML=`<div class="tp">Tapped</div><div><div class="qq">In answer to: ${esc(q.q)}</div><div class="aa">“${esc(a.t)}”</div><div class="rr">→ ${route}</div></div>`;
+    node.appendChild(r);
+    if(S.typed[q.id]){
+      const t=el('div','rcpt');
+      t.innerHTML=`<div class="tp typed">Typed</div><div><div class="qq">In your own words, on: ${esc(q.q)}</div><div class="aa">“${esc(S.typed[q.id])}”</div><div class="rr">→ Quoted word for word in Part 1 and in the gap card if this answer is a gap. It never changed a score.</div></div>`;
+      node.appendChild(t);
+    }
+  });
+  const c=el('div','rcpt');
+  c.innerHTML=`<div class="tp">Set</div><div><div class="qq">Currency</div><div class="aa">${CUR[S.cur].sym} ${S.cur}</div><div class="rr">→ Changed the symbol on every money figure. It never changed an amount.</div></div>`;
+  node.appendChild(c);
+}
+
+/* ---------- download ---------- */
+function downloadReport(){
+  const styles=[...document.querySelectorAll('style')].map(s=>s.outerHTML).join('');
+  const clone=$('#reportBody').cloneNode(true);
+  clone.querySelectorAll('.acts, .walk, .notice, input[type=range], .resetline button').forEach(n=>n.remove());
+  const html=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ChartHop Board Question Check · ${esc(S.gate.company)}</title>${styles}</head><body style="background:#F5F4F9"><div class="narrow">${clone.innerHTML}</div></body></html>`;
+  const blob=new Blob([html],{type:'text/html'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`ChartHop-Board-Question-Check-${S.gate.company.replace(/[^a-z0-9]/gi,'-')}.html`;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+</script>
+</body>
+</html>
